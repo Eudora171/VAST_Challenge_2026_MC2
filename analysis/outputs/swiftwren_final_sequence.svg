@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="360" viewBox="0 0 1180 360">
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#263238}
+.small{font-size:12px}.label{font-size:14px;font-weight:700}.title{font-size:22px;font-weight:700}
+.muted{fill:#61717a}.line{stroke:#8fa4ad;stroke-width:2}.accent{fill:#d94f45}.ok{fill:#25736f}.warn{fill:#c58b27}.node{stroke:#263238;stroke-width:1.2}
+</style>
+<rect width="1180" height="360" fill="#fbfaf7"/>
+<text class="title" x="36" y="44">Final Sequence: SwiftWren Becomes the May 17 SaidIt Post</text>
+<circle class="node" cx="80" cy="170" r="20" fill="#25736f"/>
+<text class="small" x="8" y="126">2046-05-17 11:12:24 UTC</text>
+<text class="small" x="0" y="222">Daniel Gangway -&gt; Chloe Ballast</text>
+<line class="line" x1="102" y1="170" x2="256" y2="170"/>
+<circle class="node" cx="280" cy="170" r="20" fill="#25736f"/>
+<text class="small" x="208" y="126">2046-05-17 11:21:13 UTC</text>
+<text class="small" x="200" y="222">Chloe Ballast -&gt; John Windward</text>
+<line class="line" x1="302" y1="170" x2="456" y2="170"/>
+<circle class="node" cx="480" cy="170" r="20" fill="#25736f"/>
+<text class="small" x="408" y="126">2046-05-17 11:21:14 UTC</text>
+<text class="small" x="400" y="222">John checks SaidIt</text>
+<line class="line" x1="502" y1="170" x2="656" y2="170"/>
+<circle class="node" cx="680" cy="170" r="20" fill="#d94f45"/>
+<text class="small" x="608" y="126">2046-05-17 11:21:15 UTC</text>
+<text class="small" x="600" y="222">John posts SwiftWren.txt</text>
+<line class="line" x1="702" y1="170" x2="856" y2="170"/>
+<circle class="node" cx="880" cy="170" r="20" fill="#25736f"/>
+<text class="small" x="808" y="126">2046-05-17 11:21:16 UTC</text>
+<text class="small" x="800" y="222">delete SwiftWren_further_instructions.md</text>
+<line class="line" x1="902" y1="170" x2="1036" y2="170"/>
+<circle class="node" cx="1060" cy="170" r="20" fill="#25736f"/>
+<text class="small" x="988" y="126">2046-05-17 11:21:17 UTC</text>
+<text class="small" x="980" y="222">delete SwiftWren.txt</text>
+<text class="small muted" x="36" y="320">The UTC time 11:21 corresponds to 04:21 in the challenge narrative timezone.</text>
+</svg>

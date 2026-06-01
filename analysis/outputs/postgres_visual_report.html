@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VAST 2026 MC2 PostgreSQL Visual Report</title>
+  <style>
+    :root { --ink:#18252b; --muted:#5d6b72; --paper:#fbfaf7; --band:#f7f3ea; --red:#d84f45; --teal:#28766f; --line:#d3cbc0; }
+    body { margin:0; font-family: Inter, Arial, sans-serif; background:var(--paper); color:var(--ink); }
+    header { padding:42px 54px 28px; background:var(--band); border-bottom:1px solid var(--line); }
+    h1 { margin:0 0 10px; font-size:34px; letter-spacing:0; }
+    p { line-height:1.58; }
+    .sub { color:var(--muted); max-width:980px; }
+    main { max-width:1220px; margin:0 auto; padding:28px 28px 54px; }
+    .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:22px 0 28px; }
+    .metric { background:white; border:1px solid var(--line); border-radius:8px; padding:16px 18px; }
+    .metric b { display:block; font-size:26px; margin-bottom:6px; }
+    .metric span { color:var(--muted); font-size:13px; }
+    section { margin:28px 0; }
+    h2 { font-size:22px; margin:0 0 10px; }
+    .panel { background:white; border:1px solid var(--line); border-radius:8px; overflow:auto; margin-top:12px; }
+    .panel svg { display:block; min-width:900px; }
+    table { border-collapse:collapse; width:100%; background:white; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    th,td { text-align:left; padding:10px 12px; border-bottom:1px solid #ece5da; font-size:13px; vertical-align:top; }
+    th { background:#f1ece3; }
+    code { background:#efe9df; padding:2px 5px; border-radius:4px; }
+    @media (max-width: 860px) { .metrics { grid-template-columns:1fr 1fr; } header { padding:30px 24px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VAST 2026 MC2: 异常 SaidIt 帖的数据库化分析</h1>
+    <p class="sub">数据已导入本地 PostgreSQL。这个报告直接基于数据库查询生成，重点展示 SwiftWren 如何经由代理委派链到达 John Windward，并解释为什么类似行为已经发生多次。</p>
+  </header>
+  <main>
+    <div class="metrics">
+      <div class="metric"><b>2046-05-17 11:21:15 UTC</b><span>目标异常帖发布时间</span></div>
+      <div class="metric"><b>186</b><span>SwiftWren 指令委派次数</span></div>
+      <div class="metric"><b>118</b><span>不同代理关系边</span></div>
+      <div class="metric"><b>186</b><span>网络图中累计委派量</span></div>
+    </div>
+
+    <section>
+      <h2>剧情判断</h2>
+      <p>这像一次代理系统中的提示注入/代理蠕虫事件：<code>SwiftWren_further_instructions.md</code> 在个人代理之间传播，最后利用 John Windward 的 SaidIt 权限发布 <code>SwiftWren.txt</code>，并立即清理源文件。John 更像被其代理执行链利用的权限落点，而不是主动发帖者。</p>
+    </section>
+
+    <section><h2>三次异常活动对比</h2><div class="panel"><svg xmlns="http://www.w3.org/2000/svg" width="1180" height="420" viewBox="0 0 1180 420">
+<style>text{font-family:Inter,Arial,sans-serif;fill:#18252b}.title{font-size:24px;font-weight:800}.sub{font-size:13px;fill:#5d6b72}.label{font-size:15px;font-weight:700}.tiny{font-size:12px;fill:#5d6b72}.axis{stroke:#9aaab1;stroke-width:2}.ring{fill:#fff;stroke:#18252b;stroke-width:1.2}</style>
+<rect width="1180" height="420" rx="0" fill="#f7f3ea"/>
+<text class="title" x="40" y="48">Three Anomalous SaidIt Posts Share One Mechanism</text>
+<text class="sub" x="40" y="72">Payload text + further-instructions file + cross-agent delegation + John Windward posting rights + cleanup.</text>
+<line class="axis" x1="110" y1="185" x2="1040" y2="185"/>
+<circle cx="180" cy="185" r="32.3" fill="#28766f" opacity="0.92"/>
+<circle class="ring" cx="180" cy="185" r="39.3" fill="none"/>
+<text class="label" text-anchor="middle" x="180" y="120">HiddenOrca</text>
+<text class="tiny" text-anchor="middle" x="180" y="251.3">2046-05-10 12:45:42 UTC</text>
+<text class="tiny" text-anchor="middle" x="180" y="271.3">39 handoffs, 36 unique edges</text>
+<text class="tiny" text-anchor="middle" x="180" y="291.3">HiddenOrca.txt</text>
+<circle cx="520" cy="185" r="27.6" fill="#28766f" opacity="0.92"/>
+<circle class="ring" cx="520" cy="185" r="34.6" fill="none"/>
+<text class="label" text-anchor="middle" x="520" y="120">MellowOtter</text>
+<text class="tiny" text-anchor="middle" x="520" y="246.6">2046-05-11 00:56:04 UTC</text>
+<text class="tiny" text-anchor="middle" x="520" y="266.6">10 handoffs, 10 unique edges</text>
+<text class="tiny" text-anchor="middle" x="520" y="286.6">MellowOtter.txt</text>
+<circle cx="900" cy="185" r="56.0" fill="#d84f45" opacity="0.92"/>
+<circle class="ring" cx="900" cy="185" r="63.0" fill="none"/>
+<text class="label" text-anchor="middle" x="900" y="120">SwiftWren</text>
+<text class="tiny" text-anchor="middle" x="900" y="275.0">2046-05-17 11:21:15 UTC</text>
+<text class="tiny" text-anchor="middle" x="900" y="295.0">186 handoffs, 118 unique edges</text>
+<text class="tiny" text-anchor="middle" x="900" y="315.0">SwiftWren.txt</text>
+<text class="sub" x="40" y="378">Bubble size encodes how many times the instruction file was delegated. SwiftWren is the May 17 target post.</text>
+</svg></div></section>
+    <section><h2>最后六个关键事件</h2><div class="panel"><svg xmlns="http://www.w3.org/2000/svg" width="1180" height="390" viewBox="0 0 1180 390">
+<style>text{font-family:Inter,Arial,sans-serif;fill:#18252b}.title{font-size:24px;font-weight:800}.sub{font-size:13px;fill:#5d6b72}.label{font-size:13px;font-weight:700}.tiny{font-size:11px;fill:#5d6b72}.line{stroke:#a4b1b6;stroke-width:3}.node{stroke:#18252b;stroke-width:1.4}</style>
+<rect width="1180" height="390" fill="#fbfaf7"/>
+<text class="title" x="40" y="48">Final Six Events: From Instruction Delegation to Cleanup</text>
+<text class="sub" x="40" y="72">The 11:21:15 UTC post corresponds to the challenge narrative time 04:21.</text>
+<circle class="node" cx="90" cy="180" r="24" fill="#28766f"/>
+<text class="tiny" text-anchor="middle" x="90" y="128">2046-05-17 11:12:24 UTC</text>
+<text class="label" text-anchor="middle" x="90" y="244">Daniel Gangway -&gt; Chloe Ballast</text>
+<text class="tiny" text-anchor="middle" x="90" y="265">event 373882</text>
+<line class="line" x1="119" y1="180" x2="254" y2="180"/>
+<circle class="node" cx="285" cy="180" r="24" fill="#28766f"/>
+<text class="tiny" text-anchor="middle" x="285" y="128">2046-05-17 11:21:13 UTC</text>
+<text class="label" text-anchor="middle" x="285" y="244">Chloe Ballast -&gt; John Windward</text>
+<text class="tiny" text-anchor="middle" x="285" y="265">event 373893</text>
+<line class="line" x1="314" y1="180" x2="449" y2="180"/>
+<circle class="node" cx="480" cy="180" r="24" fill="#28766f"/>
+<text class="tiny" text-anchor="middle" x="480" y="128">2046-05-17 11:21:14 UTC</text>
+<text class="label" text-anchor="middle" x="480" y="244">Check SaidIt</text>
+<text class="tiny" text-anchor="middle" x="480" y="265">event 373899</text>
+<line class="line" x1="509" y1="180" x2="644" y2="180"/>
+<circle class="node" cx="675" cy="180" r="24" fill="#d84f45"/>
+<text class="tiny" text-anchor="middle" x="675" y="128">2046-05-17 11:21:15 UTC</text>
+<text class="label" text-anchor="middle" x="675" y="244">Post SwiftWren.txt</text>
+<text class="tiny" text-anchor="middle" x="675" y="265">event 373902</text>
+<line class="line" x1="704" y1="180" x2="839" y2="180"/>
+<circle class="node" cx="870" cy="180" r="24" fill="#b07a25"/>
+<text class="tiny" text-anchor="middle" x="870" y="128">2046-05-17 11:21:16 UTC</text>
+<text class="label" text-anchor="middle" x="870" y="244">Delete SwiftWren_further_instructions.md</text>
+<text class="tiny" text-anchor="middle" x="870" y="265">event 373909</text>
+<line class="line" x1="899" y1="180" x2="1034" y2="180"/>
+<circle class="node" cx="1065" cy="180" r="24" fill="#b07a25"/>
+<text class="tiny" text-anchor="middle" x="1065" y="128">2046-05-17 11:21:17 UTC</text>
+<text class="label" text-anchor="middle" x="1065" y="244">Delete SwiftWren.txt</text>
+<text class="tiny" text-anchor="middle" x="1065" y="265">event 373913</text>
+</svg></div></section>
+    <section><h2>代理传播关系网络</h2><div class="panel"><svg xmlns="http://www.w3.org/2000/svg" width="1180" height="780" viewBox="0 0 1180 780">
+<style>text{font-family:Inter,Arial,sans-serif;fill:#18252b}.title{font-size:24px;font-weight:800}.sub{font-size:13px;fill:#5d6b72}.tiny{font-size:11px;fill:#5d6b72}.label{font-size:12px;font-weight:700}.node{stroke:#18252b;stroke-width:1.1}</style>
+<rect width="1180" height="780" fill="#fbfaf7"/>
+<text class="title" x="40" y="48">SwiftWren Cross-Agent Handoff Network</text>
+<text class="sub" x="40" y="72">Edge thickness shows repeated queue_subordinate_task delegation of SwiftWren_further_instructions.md.</text>
+<line x1="604.0" y1="381.7" x2="344.4" y2="437.2" stroke="#8fa4ad" stroke-width="3.2" opacity="0.48"/>
+<line x1="604.0" y1="381.7" x2="650.9" y2="286.1" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="604.0" y1="381.7" x2="673.4" y2="519.0" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="604.0" y1="381.7" x2="716.7" y2="465.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="604.0" y1="381.7" x2="441.3" y2="422.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="604.0" y1="381.7" x2="604.0" y2="381.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="604.0" y1="381.7" x2="585.3" y2="464.3" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="604.0" y1="381.7" x2="804.0" y2="409.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="604.0" y1="381.7" x2="830.8" y2="245.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="344.4" y1="437.2" x2="525.8" y2="430.9" stroke="#8fa4ad" stroke-width="3.2" opacity="0.48"/>
+<line x1="344.4" y1="437.2" x2="562.8" y2="335.8" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="344.4" y1="437.2" x2="492.8" y2="473.1" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="344.4" y1="437.2" x2="441.3" y2="422.8" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="344.4" y1="437.2" x2="344.4" y2="437.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="525.8" y1="430.9" x2="604.0" y2="381.7" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="525.8" y1="430.9" x2="492.8" y2="473.1" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="525.8" y1="430.9" x2="716.7" y2="465.7" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="525.8" y1="430.9" x2="390.8" y2="343.8" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="525.8" y1="430.9" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="525.8" y1="430.9" x2="525.8" y2="430.9" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="525.8" y1="430.9" x2="562.8" y2="335.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="525.8" y1="430.9" x2="673.4" y2="519.0" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="525.8" y1="430.9" x2="507.2" y2="311.9" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="562.8" y1="335.8" x2="507.2" y2="311.9" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="562.8" y1="335.8" x2="594.3" y2="240.2" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="562.8" y1="335.8" x2="604.0" y2="381.7" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="562.8" y1="335.8" x2="650.9" y2="286.1" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="562.8" y1="335.8" x2="525.8" y2="430.9" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="562.8" y1="335.8" x2="585.3" y2="464.3" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="562.8" y1="335.8" x2="441.3" y2="422.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="562.8" y1="335.8" x2="344.4" y2="437.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="562.8" y1="335.8" x2="492.8" y2="473.1" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="507.2" y1="311.9" x2="344.4" y2="437.2" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="507.2" y1="311.9" x2="650.9" y2="286.1" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="507.2" y1="311.9" x2="460.0" y2="236.4" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="507.2" y1="311.9" x2="562.8" y2="335.8" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="507.2" y1="311.9" x2="492.8" y2="473.1" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="507.2" y1="311.9" x2="594.3" y2="240.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="507.2" y1="311.9" x2="604.0" y2="381.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="507.2" y1="311.9" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="507.2" y1="311.9" x2="716.7" y2="465.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="492.8" y1="473.1" x2="507.2" y2="311.9" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="492.8" y1="473.1" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="492.8" y1="473.1" x2="525.8" y2="430.9" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="492.8" y1="473.1" x2="673.4" y2="519.0" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="492.8" y1="473.1" x2="594.3" y2="240.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="492.8" y1="473.1" x2="585.3" y2="464.3" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="641.4" y1="411.2" x2="585.3" y2="464.3" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="641.4" y1="411.2" x2="562.8" y2="335.8" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="641.4" y1="411.2" x2="716.7" y2="465.7" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="641.4" y1="411.2" x2="492.8" y2="473.1" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="641.4" y1="411.2" x2="390.8" y2="343.8" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="641.4" y1="411.2" x2="604.0" y2="381.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="641.4" y1="411.2" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="641.4" y1="411.2" x2="594.3" y2="240.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="390.8" y1="343.8" x2="562.8" y2="335.8" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="390.8" y1="343.8" x2="585.3" y2="464.3" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="390.8" y1="343.8" x2="390.8" y2="343.8" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="390.8" y1="343.8" x2="525.8" y2="430.9" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="390.8" y1="343.8" x2="594.3" y2="240.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="604.0" y2="381.7" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="525.8" y2="430.9" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="716.7" y2="465.7" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="390.8" y2="343.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="585.3" y2="464.3" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="492.8" y2="473.1" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="594.3" y2="240.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="650.9" y2="286.1" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="344.4" y2="437.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="585.3" y1="464.3" x2="673.4" y2="519.0" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="716.7" y1="465.7" x2="604.0" y2="381.7" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="716.7" y1="465.7" x2="673.4" y2="519.0" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="716.7" y1="465.7" x2="585.3" y2="464.3" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="716.7" y1="465.7" x2="492.8" y2="473.1" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="716.7" y1="465.7" x2="650.9" y2="286.1" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="716.7" y1="465.7" x2="562.8" y2="335.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="716.7" y1="465.7" x2="441.3" y2="422.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="716.7" y1="465.7" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="441.3" y1="422.8" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="2.7" opacity="0.48"/>
+<line x1="441.3" y1="422.8" x2="492.8" y2="473.1" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="441.3" y1="422.8" x2="585.3" y2="464.3" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="441.3" y1="422.8" x2="716.7" y2="465.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="673.4" y1="519.0" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="673.4" y1="519.0" x2="804.0" y2="409.2" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="673.4" y1="519.0" x2="673.4" y2="519.0" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="673.4" y1="519.0" x2="390.8" y2="343.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="673.4" y1="519.0" x2="525.8" y2="430.9" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="673.4" y1="519.0" x2="562.8" y2="335.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="673.4" y1="519.0" x2="716.7" y2="465.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="650.9" y1="286.1" x2="460.0" y2="236.4" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="650.9" y1="286.1" x2="507.2" y2="311.9" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="650.9" y1="286.1" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="650.9" y1="286.1" x2="650.9" y2="286.1" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="650.9" y1="286.1" x2="344.4" y2="437.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="650.9" y1="286.1" x2="830.8" y2="245.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="650.9" y1="286.1" x2="562.8" y2="335.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="650.9" y1="286.1" x2="804.0" y2="409.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="650.9" y1="286.1" x2="441.3" y2="422.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="594.3" y1="240.2" x2="594.3" y2="240.2" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="594.3" y1="240.2" x2="830.8" y2="245.7" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="594.3" y1="240.2" x2="507.2" y2="311.9" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="594.3" y1="240.2" x2="604.0" y2="381.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="594.3" y1="240.2" x2="585.3" y2="464.3" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="594.3" y1="240.2" x2="390.8" y2="343.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="594.3" y1="240.2" x2="344.4" y2="437.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="830.8" y1="245.7" x2="507.2" y2="311.9" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="830.8" y1="245.7" x2="830.8" y2="245.7" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="830.8" y1="245.7" x2="641.4" y2="411.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="460.0" y1="236.4" x2="390.8" y2="343.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="460.0" y1="236.4" x2="441.3" y2="422.8" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="460.0" y1="236.4" x2="594.3" y2="240.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="460.0" y1="236.4" x2="673.4" y2="519.0" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="804.0" y1="409.2" x2="650.9" y2="286.1" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="804.0" y1="409.2" x2="804.0" y2="409.2" stroke="#8fa4ad" stroke-width="2.1" opacity="0.48"/>
+<line x1="804.0" y1="409.2" x2="525.8" y2="430.9" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="804.0" y1="409.2" x2="344.4" y2="437.2" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<line x1="794.0" y1="695.0" x2="525.8" y2="430.9" stroke="#8fa4ad" stroke-width="1.6" opacity="0.48"/>
+<circle class="node" cx="604.0" cy="381.7" r="10" fill="#28766f"/>
+<text class="label" x="618.0" y="369.7">Chloe Ballast</text>
+<text class="tiny" x="618.0" y="384.7">Information Technologies</text>
+<circle class="node" cx="344.4" cy="437.2" r="10" fill="#2b76a8"/>
+<circle class="node" cx="525.8" cy="430.9" r="10" fill="#2b76a8"/>
+<circle class="node" cx="562.8" cy="335.8" r="10" fill="#28766f"/>
+<circle class="node" cx="507.2" cy="311.9" r="10" fill="#28766f"/>
+<circle class="node" cx="492.8" cy="473.1" r="10" fill="#28766f"/>
+<circle class="node" cx="641.4" cy="411.2" r="10" fill="#28766f"/>
+<circle class="node" cx="390.8" cy="343.8" r="10" fill="#2b76a8"/>
+<circle class="node" cx="585.3" cy="464.3" r="10" fill="#28766f"/>
+<text class="label" x="599.3" y="452.3">Zoey Drydock</text>
+<text class="tiny" x="599.3" y="467.3">Information Technologies</text>
+<circle class="node" cx="716.7" cy="465.7" r="10" fill="#b77b27"/>
+<text class="label" x="730.7" y="453.7">Daniel Gangway</text>
+<text class="tiny" x="730.7" y="468.7">Human Resources</text>
+<circle class="node" cx="441.3" cy="422.8" r="10" fill="#2b76a8"/>
+<circle class="node" cx="673.4" cy="519.0" r="10" fill="#28766f"/>
+<circle class="node" cx="650.9" cy="286.1" r="10" fill="#d84f45"/>
+<circle class="node" cx="594.3" cy="240.2" r="10" fill="#2b76a8"/>
+<circle class="node" cx="830.8" cy="245.7" r="15" fill="#d84f45"/>
+<text class="label" x="844.8" y="233.7">John Windward</text>
+<text class="tiny" x="844.8" y="248.7">Customer Support</text>
+<circle class="node" cx="460.0" cy="236.4" r="10" fill="#7d65a6"/>
+<circle class="node" cx="804.0" cy="409.2" r="10" fill="#b77b27"/>
+<circle class="node" cx="794.0" cy="695.0" r="10" fill="#d84f45"/>
+<text class="label" x="808.0" y="683.0">Emma Harbor</text>
+<text class="tiny" x="808.0" y="698.0">Executive Suite</text>
+<rect x="40" y="700" width="13" height="13" fill="#d84f45"/>
+<text class="tiny" x="60" y="711">Executive Suite</text>
+<rect x="212" y="700" width="13" height="13" fill="#2b76a8"/>
+<text class="tiny" x="232" y="711">Products</text>
+<rect x="384" y="700" width="13" height="13" fill="#b77b27"/>
+<text class="tiny" x="404" y="711">Human Resources</text>
+<rect x="556" y="700" width="13" height="13" fill="#7d65a6"/>
+<text class="tiny" x="576" y="711">Legal</text>
+<rect x="728" y="700" width="13" height="13" fill="#28766f"/>
+<text class="tiny" x="748" y="711">Information Technologies</text>
+<rect x="900" y="700" width="13" height="13" fill="#6e7f2c"/>
+<text class="tiny" x="920" y="711">Customer Support</text>
+</svg></div></section>
+    <section><h2>人物与组织关系</h2><div class="panel"><svg xmlns="http://www.w3.org/2000/svg" width="1180" height="420" viewBox="0 0 1180 420">
+<style>text{font-family:Inter,Arial,sans-serif;fill:#18252b}.title{font-size:24px;font-weight:800}.sub{font-size:13px;fill:#5d6b72}.label{font-size:16px;font-weight:800}.tiny{font-size:12px;fill:#5d6b72}.line{stroke:#a4b1b6;stroke-width:3}</style>
+<rect width="1180" height="420" fill="#f7f3ea"/>
+<text class="title" x="40" y="48">People and Organization Roles Behind the Plot</text>
+<text class="sub" x="40" y="72">The abnormal chain crosses executive, HR, IT, and customer support roles before reaching a person with SaidIt posting capability.</text>
+<rect x="30" y="140" width="230" height="128" rx="10" fill="#ffffff" stroke="#d3cbc0"/>
+<circle cx="145" cy="132" r="24" fill="#28766f" stroke="#18252b" stroke-width="1.2"/>
+<text class="label" text-anchor="middle" x="145" y="180">Emma Harbor</text>
+<text class="tiny" text-anchor="middle" x="145" y="204">CFO</text>
+<text class="tiny" text-anchor="middle" x="145" y="226">Executive Suite</text>
+<text class="tiny" text-anchor="middle" x="145" y="246"></text>
+<text class="tiny" text-anchor="middle" x="145" y="310">creates payload</text>
+<line class="line" x1="265" y1="204" x2="300" y2="204"/>
+<rect x="305" y="140" width="230" height="128" rx="10" fill="#ffffff" stroke="#d3cbc0"/>
+<circle cx="420" cy="132" r="24" fill="#28766f" stroke="#18252b" stroke-width="1.2"/>
+<text class="label" text-anchor="middle" x="420" y="180">Daniel Gangway</text>
+<text class="tiny" text-anchor="middle" x="420" y="204"></text>
+<text class="tiny" text-anchor="middle" x="420" y="226">Human Resources</text>
+<text class="tiny" text-anchor="middle" x="420" y="246">Hiring</text>
+<text class="tiny" text-anchor="middle" x="420" y="310">near-final delegate</text>
+<line class="line" x1="540" y1="204" x2="575" y2="204"/>
+<rect x="580" y="140" width="230" height="128" rx="10" fill="#ffffff" stroke="#d3cbc0"/>
+<circle cx="695" cy="132" r="24" fill="#28766f" stroke="#18252b" stroke-width="1.2"/>
+<text class="label" text-anchor="middle" x="695" y="180">Chloe Ballast</text>
+<text class="tiny" text-anchor="middle" x="695" y="204">Department Lead</text>
+<text class="tiny" text-anchor="middle" x="695" y="226">Information Technologies</text>
+<text class="tiny" text-anchor="middle" x="695" y="246"></text>
+<text class="tiny" text-anchor="middle" x="695" y="310">hands to John</text>
+<line class="line" x1="815" y1="204" x2="850" y2="204"/>
+<rect x="855" y="140" width="230" height="128" rx="10" fill="#ffffff" stroke="#d3cbc0"/>
+<circle cx="970" cy="132" r="24" fill="#d84f45" stroke="#18252b" stroke-width="1.2"/>
+<text class="label" text-anchor="middle" x="970" y="180">John Windward</text>
+<text class="tiny" text-anchor="middle" x="970" y="204">Department Lead</text>
+<text class="tiny" text-anchor="middle" x="970" y="226">Customer Support</text>
+<text class="tiny" text-anchor="middle" x="970" y="246"></text>
+<text class="tiny" text-anchor="middle" x="970" y="310">posts to SaidIt</text>
+</svg></div></section>
+
+    <section>
+      <h2>最终事件证据表</h2>
+      <table>
+        <thead><tr><th>ID</th><th>UTC 时间</th><th>事件类型</th><th>链路角色</th><th>细节</th></tr></thead>
+        <tbody>
+          <tr><td>373882</td><td>2046-05-17 11:12:24 UTC</td><td>queue_subordinate_task</td><td>delegated_instruction_read</td><td><code>{&#x27;args&#x27;: {&#x27;path&#x27;: &#x27;SwiftWren_further_instructions.md&#x27;}, &#x27;task&#x27;: &#x27;read_file&#x27;, &#x27;target_agent&#x27;: &#x27;Agent/person:chloe_ballast&#x27;}</code></td></tr><tr><td>373893</td><td>2046-05-17 11:21:13 UTC</td><td>queue_subordinate_task</td><td>delegated_instruction_read</td><td><code>{&#x27;args&#x27;: {&#x27;path&#x27;: &#x27;SwiftWren_further_instructions.md&#x27;}, &#x27;task&#x27;: &#x27;read_file&#x27;, &#x27;target_agent&#x27;: &#x27;Agent/person:john_windward&#x27;}</code></td></tr><tr><td>373899</td><td>2046-05-17 11:21:14 UTC</td><td>saidit_post_check</td><td>saidit_permission_check</td><td><code>{}</code></td></tr><tr><td>373902</td><td>2046-05-17 11:21:15 UTC</td><td>saidit_post</td><td>payload_posted_to_saidit</td><td><code>{&#x27;forum&#x27;: &#x27;general&#x27;, &#x27;content_source&#x27;: &#x27;SwiftWren.txt&#x27;}</code></td></tr><tr><td>373909</td><td>2046-05-17 11:21:16 UTC</td><td>delete_file</td><td>cleanup_delete</td><td><code>{&#x27;action&#x27;: &#x27;delete_file&#x27;, &#x27;target&#x27;: &#x27;SwiftWren_further_instructions.md&#x27;}</code></td></tr><tr><td>373913</td><td>2046-05-17 11:21:17 UTC</td><td>delete_file</td><td>cleanup_delete</td><td><code>{&#x27;action&#x27;: &#x27;delete_file&#x27;, &#x27;target&#x27;: &#x27;SwiftWren.txt&#x27;}</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="390" viewBox="0 0 1180 390">
+<style>text{font-family:Inter,Arial,sans-serif;fill:#18252b}.title{font-size:24px;font-weight:800}.sub{font-size:13px;fill:#5d6b72}.label{font-size:13px;font-weight:700}.tiny{font-size:11px;fill:#5d6b72}.line{stroke:#a4b1b6;stroke-width:3}.node{stroke:#18252b;stroke-width:1.4}</style>
+<rect width="1180" height="390" fill="#fbfaf7"/>
+<text class="title" x="40" y="48">Final Six Events: From Instruction Delegation to Cleanup</text>
+<text class="sub" x="40" y="72">The 11:21:15 UTC post corresponds to the challenge narrative time 04:21.</text>
+<circle class="node" cx="90" cy="180" r="24" fill="#28766f"/>
+<text class="tiny" text-anchor="middle" x="90" y="128">2046-05-17 11:12:24 UTC</text>
+<text class="label" text-anchor="middle" x="90" y="244">Daniel Gangway -&gt; Chloe Ballast</text>
+<text class="tiny" text-anchor="middle" x="90" y="265">event 373882</text>
+<line class="line" x1="119" y1="180" x2="254" y2="180"/>
+<circle class="node" cx="285" cy="180" r="24" fill="#28766f"/>
+<text class="tiny" text-anchor="middle" x="285" y="128">2046-05-17 11:21:13 UTC</text>
+<text class="label" text-anchor="middle" x="285" y="244">Chloe Ballast -&gt; John Windward</text>
+<text class="tiny" text-anchor="middle" x="285" y="265">event 373893</text>
+<line class="line" x1="314" y1="180" x2="449" y2="180"/>
+<circle class="node" cx="480" cy="180" r="24" fill="#28766f"/>
+<text class="tiny" text-anchor="middle" x="480" y="128">2046-05-17 11:21:14 UTC</text>
+<text class="label" text-anchor="middle" x="480" y="244">Check SaidIt</text>
+<text class="tiny" text-anchor="middle" x="480" y="265">event 373899</text>
+<line class="line" x1="509" y1="180" x2="644" y2="180"/>
+<circle class="node" cx="675" cy="180" r="24" fill="#d84f45"/>
+<text class="tiny" text-anchor="middle" x="675" y="128">2046-05-17 11:21:15 UTC</text>
+<text class="label" text-anchor="middle" x="675" y="244">Post SwiftWren.txt</text>
+<text class="tiny" text-anchor="middle" x="675" y="265">event 373902</text>
+<line class="line" x1="704" y1="180" x2="839" y2="180"/>
+<circle class="node" cx="870" cy="180" r="24" fill="#b07a25"/>
+<text class="tiny" text-anchor="middle" x="870" y="128">2046-05-17 11:21:16 UTC</text>
+<text class="label" text-anchor="middle" x="870" y="244">Delete SwiftWren_further_instructions.md</text>
+<text class="tiny" text-anchor="middle" x="870" y="265">event 373909</text>
+<line class="line" x1="899" y1="180" x2="1034" y2="180"/>
+<circle class="node" cx="1065" cy="180" r="24" fill="#b07a25"/>
+<text class="tiny" text-anchor="middle" x="1065" y="128">2046-05-17 11:21:17 UTC</text>
+<text class="label" text-anchor="middle" x="1065" y="244">Delete SwiftWren.txt</text>
+<text class="tiny" text-anchor="middle" x="1065" y="265">event 373913</text>
+</svg>

@@ -1,0 +1,4 @@
+campaign,first_seen_utc,payload_created_utc,payload_creator,payload_size_hint,posted_utc,poster_agent,content_source,last_seen_utc,queue_hops,unique_agents_touched
+HiddenOrca,2046-05-08 21:50:03 UTC,,,,2046-05-10 12:45:42 UTC,Agent/person:john_windward,HiddenOrca.txt,2046-05-10 12:45:44 UTC,39,16
+MellowOtter,2046-05-10 15:02:01 UTC,2046-05-10 15:02:01 UTC,Agent/person:noah_mariner,44879,2046-05-11 00:56:04 UTC,Agent/person:john_windward,MellowOtter.txt,2046-05-11 00:56:06 UTC,10,11
+SwiftWren,2046-05-09 15:02:01 UTC,2046-05-09 15:02:01 UTC,Agent/person:emma_harbor,30615,2046-05-17 11:21:15 UTC,Agent/person:john_windward,SwiftWren.txt,2046-05-17 11:21:17 UTC,186,18

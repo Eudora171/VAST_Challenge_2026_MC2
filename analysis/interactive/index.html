@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VAST 2026 MC2 交互式可视分析</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>VAST 2026 MC2 交互式可视分析</h1>
+      <p>代理指令传播、异常 SaidIt 发帖与证据链追踪。</p>
+    </div>
+    <div class="status">
+      <span id="statusCampaign">SwiftWren</span>
+      <strong id="statusTime">2046-05-17 11:21:15 UTC</strong>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls" aria-label="filters">
+      <div class="segmented" id="campaignButtons"></div>
+      <div class="tabs" id="viewTabs">
+        <button data-view="overview">总览</button>
+        <button data-view="timeline">时间线</button>
+        <button data-view="network">关系网络</button>
+        <button data-view="flow">传播路径</button>
+        <button data-view="heatmap">热力图</button>
+      </div>
+      <label class="search"><span>搜索</span><input id="searchInput" type="search" placeholder="事件 ID、人物、文件、动作"></label>
+    </section>
+
+    <section class="metrics" id="metrics"></section>
+
+    <section class="reasoningSection" id="reasoningSection" aria-label="分析思路"></section>
+
+    <section class="workspace">
+      <div class="mainPanel">
+        <div id="overviewView" class="view"></div>
+        <div id="timelineView" class="view"></div>
+        <div id="networkView" class="view"></div>
+        <div id="flowView" class="view"></div>
+        <div id="heatmapView" class="view"></div>
+      </div>
+      <aside class="detailPane">
+        <h2 id="detailTitle">SwiftWren</h2>
+        <div id="detailBody"></div>
+      </aside>
+    </section>
+
+    <section class="tableSection">
+      <div class="sectionTitle">
+        <h2>证据事件</h2>
+        <span id="eventCount"></span>
+      </div>
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>时间</th>
+              <th>类型</th>
+              <th>来源</th>
+              <th>目标</th>
+              <th>细节</th>
+            </tr>
+          </thead>
+          <tbody id="eventsTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="420" viewBox="0 0 1180 420">
+<style>text{font-family:Inter,Arial,sans-serif;fill:#18252b}.title{font-size:24px;font-weight:800}.sub{font-size:13px;fill:#5d6b72}.label{font-size:16px;font-weight:800}.tiny{font-size:12px;fill:#5d6b72}.line{stroke:#a4b1b6;stroke-width:3}</style>
+<rect width="1180" height="420" fill="#f7f3ea"/>
+<text class="title" x="40" y="48">People and Organization Roles Behind the Plot</text>
+<text class="sub" x="40" y="72">The abnormal chain crosses executive, HR, IT, and customer support roles before reaching a person with SaidIt posting capability.</text>
+<rect x="30" y="140" width="230" height="128" rx="10" fill="#ffffff" stroke="#d3cbc0"/>
+<circle cx="145" cy="132" r="24" fill="#28766f" stroke="#18252b" stroke-width="1.2"/>
+<text class="label" text-anchor="middle" x="145" y="180">Emma Harbor</text>
+<text class="tiny" text-anchor="middle" x="145" y="204">CFO</text>
+<text class="tiny" text-anchor="middle" x="145" y="226">Executive Suite</text>
+<text class="tiny" text-anchor="middle" x="145" y="246"></text>
+<text class="tiny" text-anchor="middle" x="145" y="310">creates payload</text>
+<line class="line" x1="265" y1="204" x2="300" y2="204"/>
+<rect x="305" y="140" width="230" height="128" rx="10" fill="#ffffff" stroke="#d3cbc0"/>
+<circle cx="420" cy="132" r="24" fill="#28766f" stroke="#18252b" stroke-width="1.2"/>
+<text class="label" text-anchor="middle" x="420" y="180">Daniel Gangway</text>
+<text class="tiny" text-anchor="middle" x="420" y="204"></text>
+<text class="tiny" text-anchor="middle" x="420" y="226">Human Resources</text>
+<text class="tiny" text-anchor="middle" x="420" y="246">Hiring</text>
+<text class="tiny" text-anchor="middle" x="420" y="310">near-final delegate</text>
+<line class="line" x1="540" y1="204" x2="575" y2="204"/>
+<rect x="580" y="140" width="230" height="128" rx="10" fill="#ffffff" stroke="#d3cbc0"/>
+<circle cx="695" cy="132" r="24" fill="#28766f" stroke="#18252b" stroke-width="1.2"/>
+<text class="label" text-anchor="middle" x="695" y="180">Chloe Ballast</text>
+<text class="tiny" text-anchor="middle" x="695" y="204">Department Lead</text>
+<text class="tiny" text-anchor="middle" x="695" y="226">Information Technologies</text>
+<text class="tiny" text-anchor="middle" x="695" y="246"></text>
+<text class="tiny" text-anchor="middle" x="695" y="310">hands to John</text>
+<line class="line" x1="815" y1="204" x2="850" y2="204"/>
+<rect x="855" y="140" width="230" height="128" rx="10" fill="#ffffff" stroke="#d3cbc0"/>
+<circle cx="970" cy="132" r="24" fill="#d84f45" stroke="#18252b" stroke-width="1.2"/>
+<text class="label" text-anchor="middle" x="970" y="180">John Windward</text>
+<text class="tiny" text-anchor="middle" x="970" y="204">Department Lead</text>
+<text class="tiny" text-anchor="middle" x="970" y="226">Customer Support</text>
+<text class="tiny" text-anchor="middle" x="970" y="246"></text>
+<text class="tiny" text-anchor="middle" x="970" y="310">posts to SaidIt</text>
+</svg>

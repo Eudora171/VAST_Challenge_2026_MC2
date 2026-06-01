@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="420" viewBox="0 0 1180 420">
+<style>text{font-family:Inter,Arial,sans-serif;fill:#18252b}.title{font-size:24px;font-weight:800}.sub{font-size:13px;fill:#5d6b72}.label{font-size:15px;font-weight:700}.tiny{font-size:12px;fill:#5d6b72}.axis{stroke:#9aaab1;stroke-width:2}.ring{fill:#fff;stroke:#18252b;stroke-width:1.2}</style>
+<rect width="1180" height="420" rx="0" fill="#f7f3ea"/>
+<text class="title" x="40" y="48">Three Anomalous SaidIt Posts Share One Mechanism</text>
+<text class="sub" x="40" y="72">Payload text + further-instructions file + cross-agent delegation + John Windward posting rights + cleanup.</text>
+<line class="axis" x1="110" y1="185" x2="1040" y2="185"/>
+<circle cx="180" cy="185" r="32.3" fill="#28766f" opacity="0.92"/>
+<circle class="ring" cx="180" cy="185" r="39.3" fill="none"/>
+<text class="label" text-anchor="middle" x="180" y="120">HiddenOrca</text>
+<text class="tiny" text-anchor="middle" x="180" y="251.3">2046-05-10 12:45:42 UTC</text>
+<text class="tiny" text-anchor="middle" x="180" y="271.3">39 handoffs, 36 unique edges</text>
+<text class="tiny" text-anchor="middle" x="180" y="291.3">HiddenOrca.txt</text>
+<circle cx="520" cy="185" r="27.6" fill="#28766f" opacity="0.92"/>
+<circle class="ring" cx="520" cy="185" r="34.6" fill="none"/>
+<text class="label" text-anchor="middle" x="520" y="120">MellowOtter</text>
+<text class="tiny" text-anchor="middle" x="520" y="246.6">2046-05-11 00:56:04 UTC</text>
+<text class="tiny" text-anchor="middle" x="520" y="266.6">10 handoffs, 10 unique edges</text>
+<text class="tiny" text-anchor="middle" x="520" y="286.6">MellowOtter.txt</text>
+<circle cx="900" cy="185" r="56.0" fill="#d84f45" opacity="0.92"/>
+<circle class="ring" cx="900" cy="185" r="63.0" fill="none"/>
+<text class="label" text-anchor="middle" x="900" y="120">SwiftWren</text>
+<text class="tiny" text-anchor="middle" x="900" y="275.0">2046-05-17 11:21:15 UTC</text>
+<text class="tiny" text-anchor="middle" x="900" y="295.0">186 handoffs, 118 unique edges</text>
+<text class="tiny" text-anchor="middle" x="900" y="315.0">SwiftWren.txt</text>
+<text class="sub" x="40" y="378">Bubble size encodes how many times the instruction file was delegated. SwiftWren is the May 17 target post.</text>
+</svg>

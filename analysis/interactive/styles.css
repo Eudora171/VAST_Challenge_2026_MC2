@@ -1,0 +1,281 @@
+:root {
+  --paper: #fbfaf7;
+  --band: #f3efe7;
+  --ink: #18252b;
+  --muted: #5d6b72;
+  --line: #d8d0c5;
+  --red: #d84f45;
+  --teal: #28766f;
+  --blue: #2b76a8;
+  --gold: #b77b27;
+  --violet: #7d65a6;
+  --olive: #6e7f2c;
+  --white: #ffffff;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-end;
+  padding: 28px 34px 22px;
+  background: var(--band);
+  border-bottom: 1px solid var(--line);
+}
+
+h1, h2, p { margin: 0; }
+h1 { font-size: 28px; line-height: 1.1; letter-spacing: 0; }
+.topbar p { color: var(--muted); margin-top: 8px; }
+.status {
+  min-width: 260px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.status span { display: block; font-size: 12px; color: var(--muted); }
+.status strong { display: block; margin-top: 4px; font-size: 15px; }
+
+main { padding: 18px 22px 32px; }
+.controls {
+  display: grid;
+  grid-template-columns: minmax(260px, auto) minmax(360px, 1fr) minmax(260px, 340px);
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.segmented, .tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+button {
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font: inherit;
+  cursor: pointer;
+}
+button.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.search span { color: var(--muted); font-size: 13px; }
+.search input {
+  border: 0;
+  outline: 0;
+  width: 100%;
+  font: inherit;
+  background: transparent;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.metric {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px 14px;
+}
+.metric b { display: block; font-size: 22px; line-height: 1.1; }
+.metric span { display: block; color: var(--muted); margin-top: 6px; font-size: 12px; }
+
+.reasoningSection {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.reasoningHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  gap: 18px;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.reasoningHeader h2 {
+  font-size: 18px;
+  margin-bottom: 7px;
+}
+.reasoningHeader p,
+.reasoningNote {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.reasoningNote {
+  border-left: 3px solid var(--teal);
+  padding-left: 12px;
+}
+.reasoningGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+.reasoningCard {
+  min-height: 150px;
+  border: 0;
+  border-radius: 0;
+  background: var(--white);
+  text-align: left;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.reasoningCard:hover {
+  background: #f7f3ec;
+}
+.reasoningCard strong {
+  display: block;
+  font-size: 15px;
+}
+.reasoningCard span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.reasoningCard p {
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.reasoningCount {
+  margin-top: auto;
+  font-size: 12px;
+  color: var(--teal);
+  font-weight: 800;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 14px;
+}
+.mainPanel, .detailPane, .tableSection {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.mainPanel {
+  min-height: 590px;
+  overflow: hidden;
+}
+.detailPane {
+  padding: 17px;
+}
+.detailPane h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.detailPane dl { margin: 0; }
+.detailPane dt { color: var(--muted); font-size: 12px; margin-top: 12px; }
+.detailPane dd { margin: 4px 0 0; line-height: 1.45; word-break: break-word; }
+
+.view { display: none; height: 590px; overflow: auto; }
+.view.active { display: block; }
+.chartTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 16px 18px 0;
+}
+.chartTitle h2 { font-size: 18px; }
+.chartTitle span { color: var(--muted); font-size: 12px; }
+.chartIntro {
+  margin: 8px 18px 0;
+  max-width: 980px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+svg { display: block; width: 100%; min-width: 860px; }
+.node, .edge, .eventDot, .flowNode, .heatCell, .overviewItem { cursor: pointer; }
+.node:hover, .eventDot:hover, .flowNode:hover, .heatCell:hover, .overviewItem:hover { filter: brightness(0.92); }
+.selected { stroke: #111; stroke-width: 3px; }
+.draggablePoint { touch-action: none; }
+.dragging circle {
+  stroke-width: 3px;
+  filter: drop-shadow(0 5px 10px rgba(24, 37, 43, 0.28));
+}
+
+.tableSection { margin-top: 14px; overflow: hidden; }
+.sectionTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.sectionTitle h2 { font-size: 18px; }
+.sectionTitle span { color: var(--muted); font-size: 12px; }
+.tableWrap { max-height: 310px; overflow: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 950px; }
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 9px 11px;
+  border-bottom: 1px solid #ece6dc;
+  font-size: 12px;
+}
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f1ece3;
+}
+td code {
+  white-space: nowrap;
+  display: inline-block;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #f4efe7;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.empty {
+  padding: 40px;
+  color: var(--muted);
+}
+
+@media (max-width: 1060px) {
+  .controls { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .reasoningHeader { grid-template-columns: 1fr; }
+  .reasoningGrid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+  .workspace { grid-template-columns: 1fr; }
+  .detailPane { min-height: 220px; }
+}
+
+@media (max-width: 640px) {
+  .reasoningGrid { grid-template-columns: 1fr; }
+}

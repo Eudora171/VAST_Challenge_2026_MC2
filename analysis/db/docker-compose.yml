@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: vast_mc2_postgres
+    environment:
+      POSTGRES_USER: vast
+      POSTGRES_PASSWORD: vast_mc2
+      POSTGRES_DB: vast_mc2
+    ports:
+      - "5432:5432"
+    volumes:
+      - vast_mc2_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vast -d vast_mc2"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  vast_mc2_pgdata:

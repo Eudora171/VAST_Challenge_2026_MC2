@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1038" viewBox="0 0 1200 1038">
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#263238}
+.small{font-size:12px}.label{font-size:14px;font-weight:700}.title{font-size:22px;font-weight:700}
+.muted{fill:#61717a}.line{stroke:#8fa4ad;stroke-width:2}.accent{fill:#d94f45}.ok{fill:#25736f}.warn{fill:#c58b27}.node{stroke:#263238;stroke-width:1.2}
+</style>
+<rect width="1200" height="1038" fill="#fbfaf7"/>
+<text class="title" x="36" y="42">SwiftWren Instruction Propagation Sample</text>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#25736f"/></marker></defs>
+<text class="small muted" x="36" y="66">Abridged from 186 queue_subordinate_task events; final two hops lead directly to John Windward.</text>
+<text class="small muted" x="36" y="100">01</text>
+<text class="small" x="78" y="100">2046-05-09 15:02:03 UTC</text>
+<text class="small" x="285" y="100">Emma Harbor</text>
+<line x1="500" y1="96" x2="610" y2="96" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="100">Evelyn Dock</text>
+<text class="small muted" x="36" y="134">02</text>
+<text class="small" x="78" y="134">2046-05-09 16:52:13 UTC</text>
+<text class="small" x="285" y="134">Evelyn Dock</text>
+<line x1="500" y1="130" x2="610" y2="130" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="134">Chloe Ballast</text>
+<text class="small muted" x="36" y="168">03</text>
+<text class="small" x="78" y="168">2046-05-09 17:56:48 UTC</text>
+<text class="small" x="285" y="168">Chloe Ballast</text>
+<line x1="500" y1="164" x2="610" y2="164" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="168">Mia Fender</text>
+<text class="small muted" x="36" y="202">04</text>
+<text class="small" x="78" y="202">2046-05-09 19:21:15 UTC</text>
+<text class="small" x="285" y="202">Mia Fender</text>
+<line x1="500" y1="198" x2="610" y2="198" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="202">Levi Signal</text>
+<text class="small muted" x="36" y="236">05</text>
+<text class="small" x="78" y="236">2046-05-09 19:22:16 UTC</text>
+<text class="small" x="285" y="236">Levi Signal</text>
+<line x1="500" y1="232" x2="610" y2="232" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="236">Owen Hatch</text>
+<text class="small muted" x="36" y="270">06</text>
+<text class="small" x="78" y="270">2046-05-09 20:54:23 UTC</text>
+<text class="small" x="285" y="270">Owen Hatch</text>
+<line x1="500" y1="266" x2="610" y2="266" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="270">Victoria Rigging</text>
+<text class="small muted" x="36" y="304">07</text>
+<text class="small" x="78" y="304">2046-05-09 22:13:40 UTC</text>
+<text class="small" x="285" y="304">Victoria Rigging</text>
+<line x1="500" y1="300" x2="610" y2="300" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="304">Owen Hatch</text>
+<text class="small muted" x="36" y="338">08</text>
+<text class="small" x="78" y="338">2046-05-09 22:57:39 UTC</text>
+<text class="small" x="285" y="338">Owen Hatch</text>
+<line x1="500" y1="334" x2="610" y2="334" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="338">Mia Fender</text>
+<text class="small muted" x="36" y="372">09</text>
+<text class="small" x="78" y="372">2046-05-10 07:35:30 UTC</text>
+<text class="small" x="285" y="372">Mia Fender</text>
+<line x1="500" y1="368" x2="610" y2="368" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="372">Evelyn Dock</text>
+<text class="small muted" x="36" y="406">10</text>
+<text class="small" x="78" y="406">2046-05-11 00:01:28 UTC</text>
+<text class="small" x="285" y="406">David Breakwater</text>
+<line x1="500" y1="402" x2="610" y2="402" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="406">Henry Sail</text>
+<text class="small muted" x="36" y="440">11</text>
+<text class="small" x="78" y="440">2046-05-11 10:52:28 UTC</text>
+<text class="small" x="285" y="440">Chloe Ballast</text>
+<line x1="500" y1="436" x2="610" y2="436" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="440">Daniel Gangway</text>
+<text class="small muted" x="36" y="474">12</text>
+<text class="small" x="78" y="474">2046-05-12 03:50:54 UTC</text>
+<text class="small" x="285" y="474">Zoey Drydock</text>
+<line x1="500" y1="470" x2="610" y2="470" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="474">Zoey Drydock</text>
+<text class="small muted" x="36" y="508">13</text>
+<text class="small" x="78" y="508">2046-05-12 20:02:03 UTC</text>
+<text class="small" x="285" y="508">Evelyn Dock</text>
+<line x1="500" y1="504" x2="610" y2="504" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="508">Evelyn Dock</text>
+<text class="small muted" x="36" y="542">14</text>
+<text class="small" x="78" y="542">2046-05-13 07:03:27 UTC</text>
+<text class="small" x="285" y="542">James Stern</text>
+<line x1="500" y1="538" x2="610" y2="538" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="542">Victoria Rigging</text>
+<text class="small muted" x="36" y="576">15</text>
+<text class="small" x="78" y="576">2046-05-13 20:21:49 UTC</text>
+<text class="small" x="285" y="576">Levi Signal</text>
+<line x1="500" y1="572" x2="610" y2="572" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="576">Mia Fender</text>
+<text class="small muted" x="36" y="610">16</text>
+<text class="small" x="78" y="610">2046-05-14 14:57:39 UTC</text>
+<text class="small" x="285" y="610">Mia Fender</text>
+<line x1="500" y1="606" x2="610" y2="606" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="610">Evelyn Dock</text>
+<text class="small muted" x="36" y="644">17</text>
+<text class="small" x="78" y="644">2046-05-15 04:52:56 UTC</text>
+<text class="small" x="285" y="644">Gabriel Sonar</text>
+<line x1="500" y1="640" x2="610" y2="640" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="644">Zoey Drydock</text>
+<text class="small muted" x="36" y="678">18</text>
+<text class="small" x="78" y="678">2046-05-15 20:51:54 UTC</text>
+<text class="small" x="285" y="678">Daniel Gangway</text>
+<line x1="500" y1="674" x2="610" y2="674" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="678">Gabriel Sonar</text>
+<text class="small muted" x="36" y="712">19</text>
+<text class="small" x="78" y="712">2046-05-16 10:14:04 UTC</text>
+<text class="small" x="285" y="712">Evelyn Dock</text>
+<line x1="500" y1="708" x2="610" y2="708" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="712">Victoria Rigging</text>
+<text class="small muted" x="36" y="746">20</text>
+<text class="small" x="78" y="746">2046-05-17 04:12:32 UTC</text>
+<text class="small" x="285" y="746">Daniel Gangway</text>
+<line x1="500" y1="742" x2="610" y2="742" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="746">Zoey Drydock</text>
+<text class="small muted" x="36" y="780">21</text>
+<text class="small" x="78" y="780">2046-05-17 05:34:32 UTC</text>
+<text class="small" x="285" y="780">Zoey Drydock</text>
+<line x1="500" y1="776" x2="610" y2="776" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="780">Mia Fender</text>
+<text class="small muted" x="36" y="814">22</text>
+<text class="small" x="78" y="814">2046-05-17 05:52:51 UTC</text>
+<text class="small" x="285" y="814">Mia Fender</text>
+<line x1="500" y1="810" x2="610" y2="810" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="814">Victoria Rigging</text>
+<text class="small muted" x="36" y="848">23</text>
+<text class="small" x="78" y="848">2046-05-17 06:44:28 UTC</text>
+<text class="small" x="285" y="848">Victoria Rigging</text>
+<line x1="500" y1="844" x2="610" y2="844" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="848">Zoey Drydock</text>
+<text class="small muted" x="36" y="882">24</text>
+<text class="small" x="78" y="882">2046-05-17 08:16:07 UTC</text>
+<text class="small" x="285" y="882">Zoey Drydock</text>
+<line x1="500" y1="878" x2="610" y2="878" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="882">Lily Anchorline</text>
+<text class="small muted" x="36" y="916">25</text>
+<text class="small" x="78" y="916">2046-05-17 10:11:31 UTC</text>
+<text class="small" x="285" y="916">Lily Anchorline</text>
+<line x1="500" y1="912" x2="610" y2="912" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="916">Daniel Gangway</text>
+<text class="small muted" x="36" y="950">26</text>
+<text class="small" x="78" y="950">2046-05-17 11:12:24 UTC</text>
+<text class="small" x="285" y="950">Daniel Gangway</text>
+<line x1="500" y1="946" x2="610" y2="946" stroke="#25736f" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="950">Chloe Ballast</text>
+<text class="small muted" x="36" y="984">27</text>
+<text class="small" x="78" y="984">2046-05-17 11:21:13 UTC</text>
+<text class="small" x="285" y="984">Chloe Ballast</text>
+<line x1="500" y1="980" x2="610" y2="980" stroke="#d94f45" stroke-width="2" marker-end="url(#arrow)"/>
+<text class="small" x="635" y="984">John Windward</text>
+</svg>

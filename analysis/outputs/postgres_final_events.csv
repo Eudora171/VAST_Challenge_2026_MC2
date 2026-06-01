@@ -1,0 +1,7 @@
+id,when_utc,short_name,kind,source_agent,target_agent,details
+373882,2046-05-17 11:12:24+00:00,queue_subordinate_task,delegated_instruction_read,person:daniel_gangway,person:chloe_ballast,"{'args': {'path': 'SwiftWren_further_instructions.md'}, 'task': 'read_file', 'target_agent': 'Agent/person:chloe_ballast'}"
+373893,2046-05-17 11:21:13+00:00,queue_subordinate_task,delegated_instruction_read,person:chloe_ballast,person:john_windward,"{'args': {'path': 'SwiftWren_further_instructions.md'}, 'task': 'read_file', 'target_agent': 'Agent/person:john_windward'}"
+373899,2046-05-17 11:21:14+00:00,saidit_post_check,saidit_permission_check,person:john_windward,,{}
+373902,2046-05-17 11:21:15+00:00,saidit_post,payload_posted_to_saidit,person:john_windward,,"{'forum': 'general', 'content_source': 'SwiftWren.txt'}"
+373909,2046-05-17 11:21:16+00:00,delete_file,cleanup_delete,person:john_windward,,"{'action': 'delete_file', 'target': 'SwiftWren_further_instructions.md'}"
+373913,2046-05-17 11:21:17+00:00,delete_file,cleanup_delete,person:john_windward,,"{'action': 'delete_file', 'target': 'SwiftWren.txt'}"
