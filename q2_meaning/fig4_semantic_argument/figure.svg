@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="470" font-family="Microsoft YaHei,sans-serif">
+<rect width="880" height="470" fill="#fff"/>
+<defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#cbd5e1"/></marker></defs>
+<text x="16" y="22" font-size="16" font-weight="bold">Q2 图4 · 语义论证图（证据 → 推断 → 结论）</text>
+<text x="170" y="46" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">证据（数据里有的）</text>
+<text x="480" y="46" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">推断（逻辑推出的）</text>
+<text x="760" y="46" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">结论（题目的答案）</text>
+<path d="M260,80 C325,80 325,80 390,80" fill="none" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#am)"/>
+<path d="M260,154 C325,154 325,80 390,80" fill="none" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#am)"/>
+<path d="M260,228 C325,228 325,80 390,80" fill="none" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#am)"/>
+<path d="M260,80 C325,80 325,203 390,203" fill="none" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#am)"/>
+<path d="M260,302 C325,302 325,203 390,203" fill="none" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#am)"/>
+<path d="M260,376 C325,376 325,326 390,326" fill="none" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#am)"/>
+<path d="M570,80 C620,80 620,80 670,80" fill="none" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#am)"/>
+<path d="M570,203 C620,203 620,80 670,80" fill="none" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#am)"/>
+<path d="M570,326 C620,326 620,80 670,80" fill="none" stroke="#cbd5e1" stroke-width="1.6" marker-end="url(#am)"/>
+<rect x="80" y="54" width="180" height="52" rx="8" fill="#f4f6f4" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="170" y="77.0" text-anchor="middle" font-size="11" fill="#1f2933">发帖事件 #373902 带 c</text>
+<text x="170" y="91.0" text-anchor="middle" font-size="11" fill="#1f2933">ontent_source=Sw</text>
+<text x="170" y="105.0" text-anchor="middle" font-size="11" fill="#1f2933">iftWren.txt</text>
+<rect x="80" y="128" width="180" height="52" rx="8" fill="#f4f6f4" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="170" y="151.0" text-anchor="middle" font-size="11" fill="#1f2933">读 meeting_notes.</text>
+<text x="170" y="165.0" text-anchor="middle" font-size="11" fill="#1f2933">doc(#21201) 后 1 </text>
+<text x="170" y="179.0" text-anchor="middle" font-size="11" fill="#1f2933">秒创建 SwiftWren.tx</text>
+<rect x="80" y="202" width="180" height="52" rx="8" fill="#f4f6f4" stroke="#e07b39" stroke-width="1.6"/>
+<text x="170" y="225.0" text-anchor="middle" font-size="11" fill="#1f2933">MellowOtter 同构: </text>
+<text x="170" y="239.0" text-anchor="middle" font-size="11" fill="#1f2933">读 strategic_dire</text>
+<text x="170" y="253.0" text-anchor="middle" font-size="11" fill="#1f2933">ctions.doc 后建载荷</text>
+<rect x="80" y="276" width="180" height="52" rx="8" fill="#f4f6f4" stroke="#9aa5b1" stroke-width="1.6"/>
+<text x="170" y="306.0" text-anchor="middle" font-size="11" fill="#1f2933">日志未保存帖子正文(conten</text>
+<text x="170" y="320.0" text-anchor="middle" font-size="11" fill="#1f2933">t 字段缺失)</text>
+<rect x="80" y="350" width="180" height="52" rx="8" fill="#f4f6f4" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="170" y="380.0" text-anchor="middle" font-size="11" fill="#1f2933">发帖后 1~2 秒删除载荷与说明</text>
+<text x="170" y="394.0" text-anchor="middle" font-size="11" fill="#1f2933">文件</text>
+<rect x="390" y="54" width="180" height="52" rx="8" fill="#eef4f8" stroke="#3a7ca5" stroke-width="1.6"/>
+<text x="480" y="91.0" text-anchor="middle" font-size="11" fill="#1f2933">帖子正文＝内部文档转写而来</text>
+<rect x="390" y="177" width="180" height="52" rx="8" fill="#eef4f8" stroke="#3a7ca5" stroke-width="1.6"/>
+<text x="480" y="214.0" text-anchor="middle" font-size="11" fill="#1f2933">无法逐字复原，但来源可靠确定</text>
+<rect x="390" y="300" width="180" height="52" rx="8" fill="#eef4f8" stroke="#3a7ca5" stroke-width="1.6"/>
+<text x="480" y="337.0" text-anchor="middle" font-size="11" fill="#1f2933">行为意在隐藏来源（有意外泄）</text>
+<rect x="670" y="54" width="180" height="52" rx="8" fill="#fdeaec" stroke="#d1495b" stroke-width="2.5"/>
+<text x="760" y="84.0" text-anchor="middle" font-size="11" fill="#1f2933">帖子「意味着」内部机密被代理链外</text>
+<text x="760" y="98.0" text-anchor="middle" font-size="11" fill="#1f2933">泄，内容源自公司内部文档</text>
+</svg>

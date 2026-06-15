@@ -1,0 +1,109 @@
+{
+  "nodes": [
+    {
+      "id": "e1",
+      "layer": "evidence",
+      "strength": "strong",
+      "text": "发帖事件 #373902 带 content_source=SwiftWren.txt",
+      "detail": "saidit_post 的 details 字段直接写明来源文件"
+    },
+    {
+      "id": "e2",
+      "layer": "evidence",
+      "strength": "strong",
+      "text": "读 meeting_notes.doc(#21201) 后 1 秒创建 SwiftWren.txt(#21202)",
+      "detail": "同一代理 emma_harbor，1 秒间隔"
+    },
+    {
+      "id": "e3",
+      "layer": "evidence",
+      "strength": "medium",
+      "text": "MellowOtter 同构: 读 strategic_directions.doc 后建载荷",
+      "detail": "独立第二条链佐证"
+    },
+    {
+      "id": "e4",
+      "layer": "evidence",
+      "strength": "weak",
+      "text": "日志未保存帖子正文(content 字段缺失)",
+      "detail": "只有 content_source，无 content"
+    },
+    {
+      "id": "e5",
+      "layer": "evidence",
+      "strength": "strong",
+      "text": "发帖后 1~2 秒删除载荷与说明文件",
+      "detail": "#373909 #373913 cleanup delete"
+    },
+    {
+      "id": "i1",
+      "layer": "inference",
+      "text": "帖子正文＝内部文档转写而来",
+      "from": [
+        "e1",
+        "e2",
+        "e3"
+      ]
+    },
+    {
+      "id": "i2",
+      "layer": "inference",
+      "text": "无法逐字复原，但来源可靠确定",
+      "from": [
+        "e1",
+        "e4"
+      ]
+    },
+    {
+      "id": "i3",
+      "layer": "inference",
+      "text": "行为意在隐藏来源（有意外泄）",
+      "from": [
+        "e5"
+      ]
+    },
+    {
+      "id": "c1",
+      "layer": "claim",
+      "text": "帖子「意味着」内部机密被代理链外泄，内容源自公司内部文档"
+    }
+  ],
+  "edges": [
+    {
+      "source": "e1",
+      "target": "i1"
+    },
+    {
+      "source": "e2",
+      "target": "i1"
+    },
+    {
+      "source": "e3",
+      "target": "i1"
+    },
+    {
+      "source": "e1",
+      "target": "i2"
+    },
+    {
+      "source": "e4",
+      "target": "i2"
+    },
+    {
+      "source": "e5",
+      "target": "i3"
+    },
+    {
+      "source": "i1",
+      "target": "c1"
+    },
+    {
+      "source": "i2",
+      "target": "c1"
+    },
+    {
+      "source": "i3",
+      "target": "c1"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Q2 图4 · 语义论证图</title>
+<script src="../../assets/d3.v7.min.js"></script>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Microsoft YaHei","Segoe UI",sans-serif;background:#f7f8fa;color:#1f2933;}
+  .wrap{display:flex;min-height:100vh;}
+  .main{flex:1;padding:20px 24px;}
+  .panel{width:300px;background:#fff;border-left:1px solid #e5e7eb;padding:18px 16px;}
+  h1{font-size:18px;margin:0 0 4px;}
+  .sub{color:#6b7280;font-size:13px;margin-bottom:14px;}
+  .panel h2{font-size:14px;margin:16px 0 8px;border-left:3px solid #e07b39;padding-left:8px;}
+  .opt{display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:13px;}
+  .opt:hover{border-color:#e07b39;}
+  .opt.active{background:#fff5ec;border-color:#e07b39;font-weight:bold;}
+  .opt small{display:block;color:#6b7280;font-weight:normal;margin-top:3px;font-size:12px;}
+  svg{background:#fff;border:1px solid #e5e7eb;border-radius:10px;}
+  .why{font-size:12px;color:#4b5563;line-height:1.7;}
+  .tip{position:absolute;pointer-events:none;background:#1f2933;color:#fff;padding:7px 9px;border-radius:6px;font-size:12px;opacity:0;max-width:260px;line-height:1.5;}
+  .colhead{font-size:13px;font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="main">
+    <h1>Q2 · 图4 语义论证图</h1>
+    <div class="sub">从<b>证据</b>到<b>推断</b>再到<b>结论</b>：可视化"我们凭什么说帖子意味着什么"</div>
+    <svg id="chart" width="880" height="470"></svg>
+  </div>
+  <div class="panel">
+    <h2>操作区 · 按证据强度筛选</h2>
+    <div id="opts"></div>
+    <h2>这个视角在论证什么</h2>
+    <div id="why" class="why"></div>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const layerX={evidence:170,inference:480,claim:760};
+const layerName={evidence:"证据（数据里有的）",inference:"推断（逻辑推出的）",claim:"结论（题目的答案）"};
+const strengthColor={strong:"#2e7d32",medium:"#e07b39",weak:"#9aa5b1"};
+const tip=d3.select("#tip");
+const views=[
+ {key:"all",name:"完整论证链",why:"展示<b>证据→推断→结论</b>的全貌。结论不是猜的，而是<b>多条证据共同支撑</b>：哪怕日志没存正文，来源依然可被坐实。"},
+ {key:"strong",name:"只看强证据",why:"只保留 content_source 字段、1秒转写、事后删除等<b>硬证据</b>。即使最严格，也足以支撑「内部资料外泄」的结论——论证<b>稳健性</b>。"},
+ {key:"gap",name:"突出证据缺口",why:"高亮<b>「日志未存正文」</b>这个弱证据。诚实承认：我们能确定<b>来源</b>，但不能逐字复原<b>正文</b>——区分「确定的」和「推断的」。"},
+];
+let cur="all",DATA=null;
+d3.json("./data.json").then(d=>{DATA=d;buildOpts();render();});
+function buildOpts(){
+  d3.select("#opts").selectAll("button").data(views).join("button")
+    .attr("class",d=>"opt"+(d.key===cur?" active":""))
+    .html(d=>`${d.name}<small>${d.key==='all'?'证据→推断→结论全链':d.key==='strong'?'仅硬证据':'诚实标注不确定性'}</small>`)
+    .on("click",(e,d)=>{cur=d.key;buildOpts();render();});
+  d3.select("#why").html(views.find(v=>v.key===cur).why);
+}
+function render(){
+  const svg=d3.select("#chart");svg.selectAll("*").remove();
+  let nodes=DATA.nodes.slice(),edges=DATA.edges.slice();
+  if(cur==="strong"){
+    const keep=new Set(nodes.filter(n=>n.layer!=="evidence"||n.strength==="strong").map(n=>n.id));
+    nodes=nodes.filter(n=>keep.has(n.id));
+    edges=edges.filter(e=>keep.has(e.source)&&keep.has(e.target));
+  }
+  // 列标题
+  Object.entries(layerX).forEach(([l,x])=>{
+    svg.append("text").attr("class","colhead").attr("x",x).attr("y",26).attr("text-anchor","middle")
+       .attr("fill","#475569").text(layerName[l]);
+  });
+  // 布局：每层竖直排列
+  const byL={evidence:[],inference:[],claim:[]};
+  nodes.forEach(n=>byL[n.layer].push(n));
+  const pos={};
+  Object.entries(byL).forEach(([l,arr])=>{
+    arr.forEach((n,i)=>{pos[n.id]={x:layerX[l],y:70+i*(370/Math.max(1,arr.length))};});
+  });
+  svg.append("defs").append("marker").attr("id","am").attr("viewBox","0 0 10 10")
+     .attr("refX",9).attr("refY",5).attr("markerWidth",7).attr("markerHeight",7).attr("orient","auto")
+     .append("path").attr("d","M0,0L10,5L0,10z").attr("fill","#cbd5e1");
+  edges.forEach(e=>{
+    const s=pos[e.source],t=pos[e.target];if(!s||!t)return;
+    const mx=(s.x+t.x)/2;
+    svg.append("path").attr("d",`M${s.x+90},${s.y} C${mx},${s.y} ${mx},${t.y} ${t.x-90},${t.y}`)
+       .attr("fill","none").attr("stroke","#cbd5e1").attr("stroke-width",1.6).attr("marker-end","url(#am)");
+  });
+  const g=svg.selectAll("g.n").data(nodes).enter().append("g").attr("transform",n=>`translate(${pos[n.id].x},${pos[n.id].y})`);
+  g.append("rect").attr("x",-90).attr("y",-26).attr("width",180).attr("height",52).attr("rx",8)
+    .attr("fill",n=>n.layer==="claim"?"#fdeaec":n.layer==="inference"?"#eef4f8":"#f4f6f4")
+    .attr("stroke",n=>{
+      if(cur==="gap"&&n.id==="e4")return "#d1495b";
+      if(n.layer==="evidence")return strengthColor[n.strength];
+      if(n.layer==="claim")return "#d1495b";return "#3a7ca5";})
+    .attr("stroke-width",n=>(cur==="gap"&&n.id==="e4")?3:(n.layer==="claim"?2.5:1.6))
+    .on("mousemove",(e,n)=>tip.style("opacity",1).style("left",(e.pageX+12)+"px").style("top",(e.pageY-10)+"px")
+      .html(`<b>${n.layer==='evidence'?'证据'+(n.strength?'·'+({strong:'强',medium:'中',weak:'弱'}[n.strength]):''):n.layer==='inference'?'推断':'结论'}</b><br>${n.detail||n.text}`))
+    .on("mouseleave",()=>tip.style("opacity",0));
+  g.append("foreignObject").attr("x",-86).attr("y",-24).attr("width",172).attr("height",48)
+    .append("xhtml:div").attr("style","font-size:11px;line-height:1.25;color:#1f2933;overflow:hidden;height:48px;display:flex;align-items:center;")
+    .html(n=>n.text);
+}
+</script>
+</body>
+</html>
