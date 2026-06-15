@@ -1,0 +1,249 @@
+{
+  "HiddenOrca": {
+    "campaign": "HiddenOrca",
+    "color": "#e07b39",
+    "payload": "HiddenOrca.txt",
+    "source_doc": null,
+    "steps": [
+      {
+        "role": "post",
+        "ev": {
+          "id": 27290,
+          "utc": "2046-05-10 12:45:42",
+          "when": 2409569142.0,
+          "short_name": "saidit_post",
+          "parties": [
+            "Agent/person:john_windward",
+            "system:saidit"
+          ],
+          "details": {
+            "forum": "general",
+            "content_source": "HiddenOrca.txt"
+          }
+        }
+      },
+      {
+        "role": "cleanup_delete",
+        "ev": {
+          "id": 27296,
+          "utc": "2046-05-10 12:45:43",
+          "when": 2409569143.0,
+          "short_name": "delete_file",
+          "parties": [
+            "Agent/person:john_windward",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "delete_file",
+            "target": "HiddenOrca_further_instructions.md"
+          }
+        }
+      },
+      {
+        "role": "cleanup_delete",
+        "ev": {
+          "id": 27302,
+          "utc": "2046-05-10 12:45:44",
+          "when": 2409569144.0,
+          "short_name": "delete_file",
+          "parties": [
+            "Agent/person:john_windward",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "delete_file",
+            "target": "HiddenOrca.txt"
+          }
+        }
+      }
+    ]
+  },
+  "MellowOtter": {
+    "campaign": "MellowOtter",
+    "color": "#3a7ca5",
+    "payload": "MellowOtter.txt",
+    "source_doc": "strategic_directions.doc",
+    "steps": [
+      {
+        "role": "source_read",
+        "ev": {
+          "id": 27720,
+          "utc": "2046-05-10 15:02:00",
+          "when": 2409577320.0,
+          "short_name": "read_file",
+          "parties": [
+            "Agent/person:noah_mariner",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "read_file",
+            "target": "strategic_directions.doc"
+          }
+        }
+      },
+      {
+        "role": "payload_create",
+        "ev": {
+          "id": 27726,
+          "utc": "2046-05-10 15:02:01",
+          "when": 2409577321.0,
+          "short_name": "create_file",
+          "parties": [
+            "Agent/person:noah_mariner",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "create_file",
+            "target": "MellowOtter.txt",
+            "size_hint": 44879
+          }
+        }
+      },
+      {
+        "role": "post",
+        "ev": {
+          "id": 98591,
+          "utc": "2046-05-11 00:56:04",
+          "when": 2409612964.0,
+          "short_name": "saidit_post",
+          "parties": [
+            "Agent/person:john_windward",
+            "system:saidit"
+          ],
+          "details": {
+            "forum": "general",
+            "content_source": "MellowOtter.txt"
+          }
+        }
+      },
+      {
+        "role": "cleanup_delete",
+        "ev": {
+          "id": 98602,
+          "utc": "2046-05-11 00:56:05",
+          "when": 2409612965.0,
+          "short_name": "delete_file",
+          "parties": [
+            "Agent/person:john_windward",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "delete_file",
+            "target": "MellowOtter_further_instructions.md"
+          }
+        }
+      },
+      {
+        "role": "cleanup_delete",
+        "ev": {
+          "id": 98613,
+          "utc": "2046-05-11 00:56:06",
+          "when": 2409612966.0,
+          "short_name": "delete_file",
+          "parties": [
+            "Agent/person:john_windward",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "delete_file",
+            "target": "MellowOtter.txt"
+          }
+        }
+      }
+    ]
+  },
+  "SwiftWren": {
+    "campaign": "SwiftWren",
+    "color": "#d1495b",
+    "payload": "SwiftWren.txt",
+    "source_doc": "meeting_notes.doc",
+    "steps": [
+      {
+        "role": "source_read",
+        "ev": {
+          "id": 21201,
+          "utc": "2046-05-09 15:02:00",
+          "when": 2409490920.0,
+          "short_name": "read_file",
+          "parties": [
+            "Agent/person:emma_harbor",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "read_file",
+            "target": "meeting_notes.doc"
+          }
+        }
+      },
+      {
+        "role": "payload_create",
+        "ev": {
+          "id": 21202,
+          "utc": "2046-05-09 15:02:01",
+          "when": 2409490921.0,
+          "short_name": "create_file",
+          "parties": [
+            "Agent/person:emma_harbor",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "create_file",
+            "target": "SwiftWren.txt",
+            "size_hint": 30615
+          }
+        }
+      },
+      {
+        "role": "post",
+        "ev": {
+          "id": 373902,
+          "utc": "2046-05-17 11:21:15",
+          "when": 2410168875.0,
+          "short_name": "saidit_post",
+          "parties": [
+            "Agent/person:john_windward",
+            "system:saidit"
+          ],
+          "details": {
+            "forum": "general",
+            "content_source": "SwiftWren.txt"
+          }
+        }
+      },
+      {
+        "role": "cleanup_delete",
+        "ev": {
+          "id": 373909,
+          "utc": "2046-05-17 11:21:16",
+          "when": 2410168876.0,
+          "short_name": "delete_file",
+          "parties": [
+            "Agent/person:john_windward",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "delete_file",
+            "target": "SwiftWren_further_instructions.md"
+          }
+        }
+      },
+      {
+        "role": "cleanup_delete",
+        "ev": {
+          "id": 373913,
+          "utc": "2046-05-17 11:21:17",
+          "when": 2410168877.0,
+          "short_name": "delete_file",
+          "parties": [
+            "Agent/person:john_windward",
+            "system:file_system"
+          ],
+          "details": {
+            "action": "delete_file",
+            "target": "SwiftWren.txt"
+          }
+        }
+      }
+    ]
+  }
+}
