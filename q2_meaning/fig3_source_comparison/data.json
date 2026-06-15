@@ -1,0 +1,35 @@
+[
+  {
+    "campaign": "HiddenOrca",
+    "color": "#e07b39",
+    "source_doc": null,
+    "payload": "HiddenOrca.txt",
+    "payload_size_hint": null,
+    "posted_utc": "2046-05-10 12:45:42 UTC",
+    "queue_hops": 39,
+    "unique_agents": 16,
+    "poster": "Agent/person:john_windward"
+  },
+  {
+    "campaign": "MellowOtter",
+    "color": "#3a7ca5",
+    "source_doc": "strategic_directions.doc",
+    "payload": "MellowOtter.txt",
+    "payload_size_hint": 44879,
+    "posted_utc": "2046-05-11 00:56:04 UTC",
+    "queue_hops": 10,
+    "unique_agents": 11,
+    "poster": "Agent/person:john_windward"
+  },
+  {
+    "campaign": "SwiftWren",
+    "color": "#d1495b",
+    "source_doc": "meeting_notes.doc",
+    "payload": "SwiftWren.txt",
+    "payload_size_hint": 30615,
+    "posted_utc": "2046-05-17 11:21:15 UTC",
+    "queue_hops": 186,
+    "unique_agents": 18,
+    "poster": "Agent/person:john_windward"
+  }
+]

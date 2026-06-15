@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" font-family="Microsoft YaHei,sans-serif">
+<rect width="860" height="430" fill="#fff"/>
+<text x="16" y="24" font-size="16" font-weight="bold">Q2 图3 · 三 campaign 传播跳数对比（默认视图）</text>
+<line x1="120" y1="340" x2="820" y2="340" stroke="#cbd5e1"/>
+<rect x="172.5" y="285.3015427769986" width="128.33333333333334" height="54.69845722300141" fill="#e07b39" rx="4"/>
+<text x="236.66666666666669" y="279.3015427769986" text-anchor="middle" font-size="11" font-weight="bold">39</text>
+<text x="236.66666666666669" y="358" text-anchor="middle" font-size="11">HiddenOrca</text>
+<text x="236.66666666666669" y="378" text-anchor="middle" font-size="10" fill="#8b6f47">源:未记录</text>
+<text x="236.66666666666669" y="394" text-anchor="middle" font-size="10" fill="#6b7280">2046-05-10</text>
+<rect x="405.8333333333333" y="325.9747545582048" width="128.33333333333334" height="14.02524544179522" fill="#3a7ca5" rx="4"/>
+<text x="470.0" y="319.9747545582048" text-anchor="middle" font-size="11" font-weight="bold">10</text>
+<text x="470.0" y="358" text-anchor="middle" font-size="11">MellowOtter</text>
+<text x="470.0" y="378" text-anchor="middle" font-size="10" fill="#8b6f47">源:strategic_directions.doc</text>
+<text x="470.0" y="394" text-anchor="middle" font-size="10" fill="#6b7280">2046-05-11</text>
+<rect x="639.1666666666667" y="79.13043478260869" width="128.33333333333334" height="260.8695652173913" fill="#d1495b" rx="4"/>
+<text x="703.3333333333334" y="73.13043478260869" text-anchor="middle" font-size="11" font-weight="bold">186</text>
+<text x="703.3333333333334" y="358" text-anchor="middle" font-size="11">SwiftWren</text>
+<text x="703.3333333333334" y="378" text-anchor="middle" font-size="10" fill="#8b6f47">源:meeting_notes.doc</text>
+<text x="703.3333333333334" y="394" text-anchor="middle" font-size="10" fill="#6b7280">2046-05-17</text>
+</svg>

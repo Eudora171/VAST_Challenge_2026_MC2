@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Q2 图3 · 三 campaign 内容来源对比</title>
+<script src="../../assets/d3.v7.min.js"></script>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Microsoft YaHei","Segoe UI",sans-serif;background:#f7f8fa;color:#1f2933;}
+  .wrap{display:flex;min-height:100vh;}
+  .main{flex:1;padding:20px 24px;}
+  .panel{width:300px;background:#fff;border-left:1px solid #e5e7eb;padding:18px 16px;}
+  h1{font-size:18px;margin:0 0 4px;}
+  .sub{color:#6b7280;font-size:13px;margin-bottom:14px;}
+  .panel h2{font-size:14px;margin:16px 0 8px;border-left:3px solid #e07b39;padding-left:8px;}
+  .opt{display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:13px;}
+  .opt:hover{border-color:#e07b39;}
+  .opt.active{background:#fff5ec;border-color:#e07b39;font-weight:bold;}
+  .opt small{display:block;color:#6b7280;font-weight:normal;margin-top:3px;font-size:12px;}
+  svg{background:#fff;border:1px solid #e5e7eb;border-radius:10px;}
+  .why{font-size:12px;color:#4b5563;line-height:1.7;}
+  .axis text{font-size:11px;fill:#6b7280;}
+  .bar-label{font-size:11px;fill:#1f2933;}
+  .tip{position:absolute;pointer-events:none;background:#1f2933;color:#fff;padding:7px 9px;border-radius:6px;font-size:12px;opacity:0;max-width:240px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="main">
+    <h1>Q2 · 图3 三 campaign 内容来源对比</h1>
+    <div class="sub">同一套外泄模板，<b>不同内部文档</b>、不同规模——按指标切换横向对比</div>
+    <svg id="chart" width="860" height="430"></svg>
+  </div>
+  <div class="panel">
+    <h2>操作区 · 切换对比指标</h2>
+    <div id="opts"></div>
+    <h2>这个指标在论证什么</h2>
+    <div id="why" class="why"></div>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const metrics=[
+ {key:"payload_size_hint",name:"载荷大小 (size_hint)",unit:"字节",
+  why:"载荷文件大小差异大（30KB / 45KB），但都来自<b>内部长文档</b>。说明对手会把<b>整篇内部资料</b>打包外发，而非只发一句话。HiddenOrca 无记录故为空。"},
+ {key:"queue_hops",name:"传播跳数 (queue_hops)",unit:"跳",
+  why:"SwiftWren 高达 <b>186 跳</b>，远超另两条。说明同一份内容会在代理间<b>反复转发放大</b>，传播规模与内容来源无关——<b>通道本身才是问题</b>。"},
+ {key:"unique_agents",name:"涉及代理数",unit:"个",
+  why:"每条链都牵涉 <b>11~18 个代理</b>，横跨多个部门。证明这不是某个人的行为，而是<b>代理系统层面的内容外泄</b>。"},
+];
+let cur="queue_hops",DATA=null;
+d3.json("./data.json").then(d=>{DATA=d;buildOpts();render();});
+function buildOpts(){
+  d3.select("#opts").selectAll("button").data(metrics).join("button")
+    .attr("class",d=>"opt"+(d.key===cur?" active":""))
+    .html(d=>`${d.name}<small>单位：${d.unit}</small>`)
+    .on("click",(e,d)=>{cur=d.key;buildOpts();render();});
+  d3.select("#why").html(metrics.find(m=>m.key===cur).why);
+}
+function render(){
+  const svg=d3.select("#chart");svg.selectAll("*").remove();
+  const W=860,H=430,m={l:120,r:40,t:30,b:90};
+  const data=DATA.filter(d=>d[cur]!=null);
+  const x=d3.scaleBand().domain(data.map(d=>d.campaign)).range([m.l,W-m.r]).padding(0.45);
+  const y=d3.scaleLinear().domain([0,d3.max(data,d=>d[cur])*1.15]).range([H-m.b,m.t]);
+  // axes
+  svg.append("g").attr("transform",`translate(0,${H-m.b})`).attr("class","axis").call(d3.axisBottom(x));
+  svg.append("g").attr("transform",`translate(${m.l},0)`).attr("class","axis").call(d3.axisLeft(y).ticks(6));
+  const tip=d3.select("#tip");
+  svg.selectAll("rect.bar").data(data).enter().append("rect").attr("class","bar")
+    .attr("x",d=>x(d.campaign)).attr("width",x.bandwidth())
+    .attr("y",d=>y(d[cur])).attr("height",d=>H-m.b-y(d[cur]))
+    .attr("fill",d=>d.color).attr("rx",4)
+    .on("mousemove",(e,d)=>tip.style("opacity",1).style("left",(e.pageX+12)+"px").style("top",(e.pageY-10)+"px")
+       .html(`<b>${d.campaign}</b><br>来源: ${d.source_doc||'未记录'}<br>载荷: ${d.payload}<br>发帖: ${d.posted_utc}<br>跳数: ${d.queue_hops} · 代理: ${d.unique_agents}`))
+    .on("mouseleave",()=>tip.style("opacity",0));
+  svg.selectAll("text.v").data(data).enter().append("text").attr("class","bar-label")
+    .attr("x",d=>x(d.campaign)+x.bandwidth()/2).attr("y",d=>y(d[cur])-6).attr("text-anchor","middle")
+    .attr("font-weight","bold").text(d=>d[cur].toLocaleString());
+  // 来源文档标注在 x 轴下
+  svg.selectAll("text.src").data(DATA).enter().append("text").attr("class","bar-label")
+    .attr("x",d=>x(d.campaign)+x.bandwidth()/2).attr("y",H-m.b+38).attr("text-anchor","middle")
+    .attr("font-size",10).attr("fill","#8b6f47").text(d=>"源:"+(d.source_doc||"未记录"));
+  svg.selectAll("text.post").data(DATA).enter().append("text")
+    .attr("x",d=>x(d.campaign)+x.bandwidth()/2).attr("y",H-m.b+54).attr("text-anchor","middle")
+    .attr("font-size",10).attr("fill","#6b7280").text(d=>d.posted_utc.slice(0,10));
+}
+</script>
+</body>
+</html>
