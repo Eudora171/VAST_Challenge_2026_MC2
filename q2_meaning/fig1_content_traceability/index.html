@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q2 图1 · 内容溯源时间线</title>
+<script src="../../assets/d3.v7.min.js"></script>
+<style>
+  :root{ --bg:#f7f8fa; --panel:#fff; --ink:#1f2933; --muted:#6b7280;
+         --virus:#d1495b; --normal:#3a7ca5; --accent:#e07b39; }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);}
+  .wrap{display:flex;min-height:100vh;}
+  .main{flex:1;padding:20px 24px;overflow:auto;}
+  .panel{width:300px;background:var(--panel);border-left:1px solid #e5e7eb;padding:18px 16px;}
+  h1{font-size:18px;margin:0 0 4px;}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:14px;}
+  .panel h2{font-size:14px;margin:16px 0 8px;border-left:3px solid var(--accent);padding-left:8px;}
+  .opt{display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;
+       border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:13px;transition:.15s;}
+  .opt:hover{border-color:var(--accent);}
+  .opt.active{background:#fff5ec;border-color:var(--accent);font-weight:bold;}
+  .opt small{display:block;color:var(--muted);font-weight:normal;margin-top:3px;font-size:12px;}
+  svg{background:#fff;border:1px solid #e5e7eb;border-radius:10px;}
+  .lane-label{font-size:13px;font-weight:bold;}
+  .node-label{font-size:11px;fill:var(--ink);}
+  .node-time{font-size:10px;fill:var(--muted);}
+  .legend{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7;}
+  .legend span{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+  .tip{position:absolute;pointer-events:none;background:#1f2933;color:#fff;padding:7px 9px;
+       border-radius:6px;font-size:12px;opacity:0;max-width:260px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="main">
+    <h1>Q2 · 图1 内容溯源时间线</h1>
+    <div class="sub">三条异常 campaign 的「<b>内部文档 → 载荷文件 → 对外发帖 → 删除痕迹</b>」秒级证据链</div>
+    <svg id="chart" width="860" height="430"></svg>
+    <div class="legend">
+      <span style="background:#8b6f47"></span>读取源文档（内部资料）
+      <span style="background:#3a7ca5"></span>创建载荷文件
+      <span style="background:#d1495b"></span>发布到 SaidIt
+      <span style="background:#9aa5b1"></span>删除文件（清痕）
+    </div>
+  </div>
+  <div class="panel">
+    <h2>操作区 · 切换论证视角</h2>
+    <div id="opts"></div>
+    <h2>这个视角在论证什么</h2>
+    <div id="why" class="legend"></div>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const roleColor={source_read:"#8b6f47",payload_create:"#3a7ca5",post:"#d1495b",cleanup_delete:"#9aa5b1"};
+const tip=d3.select("#tip");
+const views=[
+  {key:"all",name:"全部三条链对比",why:"<b>同一套结构重复出现</b>：三条 campaign 都走「读内部文档→建载荷→发帖→删文件」。说明帖子内容并非凭空，而是<b>从公司内部资料搬运</b>而来。"},
+  {key:"SwiftWren",name:"只看 SwiftWren",why:"锚点事件链。<b>事件 21201</b> 读取 <b>meeting_notes.doc</b>，1 秒后 <b>事件 21202</b> 就创建了 SwiftWren.txt——证明发帖内容直接源自<b>会议纪要</b>。"},
+  {key:"MellowOtter",name:"只看 MellowOtter",why:"独立佐证。载荷创建前读取的是 <b>strategic_directions.doc（战略方向）</b>，说明不同帖子对应<b>不同内部机密文档</b>，模式一致。"},
+  {key:"HiddenOrca",name:"只看 HiddenOrca",why:"反例边界。该链缺少 create_file 记录，但<b>末端结构完全相同</b>（发帖带 content_source + 双删）。提醒我们：<b>日志可能被清理</b>，溯源要靠多链交叉验证。"},
+];
+let cur="all", DATA=null;
+
+d3.json("./data.json").then(d=>{DATA=d;buildOpts();render();});
+
+function buildOpts(){
+  const sel=d3.select("#opts");
+  sel.selectAll("button").data(views).join("button")
+    .attr("class",d=>"opt"+(d.key===cur?" active":""))
+    .html(d=>`${d.name}<small>${d.key==='all'?'横向并排三条链':'聚焦单条链的秒级证据'}</small>`)
+    .on("click",(e,d)=>{cur=d.key;buildOpts();render();});
+  d3.select("#why").html(views.find(v=>v.key===cur).why);
+}
+
+function render(){
+  const svg=d3.select("#chart"); svg.selectAll("*").remove();
+  const W=860,margin={l:120,r:30,t:30,b:30};
+  let camps = cur==="all"? DATA.campaigns : DATA.campaigns.filter(c=>c.name===cur);
+  const laneH=110, H=margin.t+margin.b+camps.length*laneH;
+  svg.attr("height",H);
+  camps.forEach((c,li)=>{
+    const y=margin.t+li*laneH+laneH/2;
+    // lane label
+    svg.append("text").attr("class","lane-label").attr("x",12).attr("y",y-30)
+       .attr("fill",c.color).text(c.name);
+    svg.append("text").attr("class","node-time").attr("x",12).attr("y",y-14)
+       .text(c.source_doc?("源:"+c.source_doc):"源:未记录(已清理)");
+    // x scale by step index (秒级差异太小，用步序+真实时间标注)
+    const n=c.nodes.length;
+    const x=d3.scalePoint().domain(d3.range(n)).range([margin.l,W-margin.r]).padding(0.5);
+    // connecting line
+    svg.append("line").attr("x1",x(0)).attr("x2",x(n-1)).attr("y1",y).attr("y2",y)
+       .attr("stroke","#d1d5db").attr("stroke-width",2);
+    // arrow markers between nodes
+    c.nodes.forEach((nd,i)=>{
+      if(i<n-1){
+        svg.append("path").attr("d",`M${x(i)+18},${y} L${x(i+1)-18},${y}`)
+           .attr("stroke","#b8c0cc").attr("stroke-width",1.5).attr("marker-end","url(#arr)");
+      }
+    });
+    // nodes
+    const g=svg.selectAll(null).data(c.nodes).enter().append("g")
+      .attr("transform",(nd,i)=>`translate(${x(i)},${y})`);
+    g.append("circle").attr("r",13).attr("fill",nd=>roleColor[nd.role])
+      .attr("stroke","#fff").attr("stroke-width",2)
+      .on("mousemove",(e,nd)=>{
+        tip.style("opacity",1).style("left",(e.pageX+12)+"px").style("top",(e.pageY-10)+"px")
+           .html(`<b>事件 ${nd.id}</b><br>${nd.short_name}<br>UTC: ${nd.utc}<br>对象: ${nd.target||'—'}<br>执行: ${nd.actor}`);
+      }).on("mouseleave",()=>tip.style("opacity",0));
+    g.append("text").attr("class","node-label").attr("y",-20).attr("text-anchor","middle")
+      .text(nd=>DATA.roles[nd.role].label);
+    g.append("text").attr("class","node-time").attr("y",30).attr("text-anchor","middle")
+      .text(nd=>nd.utc.slice(11));
+    g.append("text").attr("class","node-time").attr("y",43).attr("text-anchor","middle")
+      .text(nd=>"#"+nd.id);
+  });
+  // arrow def
+  svg.append("defs").append("marker").attr("id","arr").attr("viewBox","0 0 10 10")
+     .attr("refX",8).attr("refY",5).attr("markerWidth",6).attr("markerHeight",6).attr("orient","auto")
+     .append("path").attr("d","M0,0L10,5L0,10z").attr("fill","#b8c0cc");
+}
+</script>
+</body>
+</html>

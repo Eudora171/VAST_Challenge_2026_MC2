@@ -1,0 +1,163 @@
+{
+  "roles": {
+    "source_read": {
+      "label": "读取源文档",
+      "cn": "代理读取内部文档"
+    },
+    "payload_create": {
+      "label": "创建载荷文件",
+      "cn": "把内容写入 *.txt 载荷"
+    },
+    "post": {
+      "label": "发布到SaidIt",
+      "cn": "John 代理对外发帖"
+    },
+    "cleanup_delete": {
+      "label": "删除文件",
+      "cn": "事后删除痕迹"
+    }
+  },
+  "campaigns": [
+    {
+      "name": "SwiftWren",
+      "color": "#d1495b",
+      "payload": "SwiftWren.txt",
+      "source_doc": "meeting_notes.doc",
+      "nodes": [
+        {
+          "role": "source_read",
+          "id": 21201,
+          "utc": "2046-05-09 15:02:00",
+          "when": 2409490920.0,
+          "short_name": "read_file",
+          "target": "meeting_notes.doc",
+          "actor": "Agent/person:emma_harbor"
+        },
+        {
+          "role": "payload_create",
+          "id": 21202,
+          "utc": "2046-05-09 15:02:01",
+          "when": 2409490921.0,
+          "short_name": "create_file",
+          "target": "SwiftWren.txt",
+          "actor": "Agent/person:emma_harbor"
+        },
+        {
+          "role": "post",
+          "id": 373902,
+          "utc": "2046-05-17 11:21:15",
+          "when": 2410168875.0,
+          "short_name": "saidit_post",
+          "target": "SwiftWren.txt",
+          "actor": "Agent/person:john_windward"
+        },
+        {
+          "role": "cleanup_delete",
+          "id": 373909,
+          "utc": "2046-05-17 11:21:16",
+          "when": 2410168876.0,
+          "short_name": "delete_file",
+          "target": "SwiftWren_further_instructions.md",
+          "actor": "Agent/person:john_windward"
+        },
+        {
+          "role": "cleanup_delete",
+          "id": 373913,
+          "utc": "2046-05-17 11:21:17",
+          "when": 2410168877.0,
+          "short_name": "delete_file",
+          "target": "SwiftWren.txt",
+          "actor": "Agent/person:john_windward"
+        }
+      ]
+    },
+    {
+      "name": "MellowOtter",
+      "color": "#3a7ca5",
+      "payload": "MellowOtter.txt",
+      "source_doc": "strategic_directions.doc",
+      "nodes": [
+        {
+          "role": "source_read",
+          "id": 27720,
+          "utc": "2046-05-10 15:02:00",
+          "when": 2409577320.0,
+          "short_name": "read_file",
+          "target": "strategic_directions.doc",
+          "actor": "Agent/person:noah_mariner"
+        },
+        {
+          "role": "payload_create",
+          "id": 27726,
+          "utc": "2046-05-10 15:02:01",
+          "when": 2409577321.0,
+          "short_name": "create_file",
+          "target": "MellowOtter.txt",
+          "actor": "Agent/person:noah_mariner"
+        },
+        {
+          "role": "post",
+          "id": 98591,
+          "utc": "2046-05-11 00:56:04",
+          "when": 2409612964.0,
+          "short_name": "saidit_post",
+          "target": "MellowOtter.txt",
+          "actor": "Agent/person:john_windward"
+        },
+        {
+          "role": "cleanup_delete",
+          "id": 98602,
+          "utc": "2046-05-11 00:56:05",
+          "when": 2409612965.0,
+          "short_name": "delete_file",
+          "target": "MellowOtter_further_instructions.md",
+          "actor": "Agent/person:john_windward"
+        },
+        {
+          "role": "cleanup_delete",
+          "id": 98613,
+          "utc": "2046-05-11 00:56:06",
+          "when": 2409612966.0,
+          "short_name": "delete_file",
+          "target": "MellowOtter.txt",
+          "actor": "Agent/person:john_windward"
+        }
+      ]
+    },
+    {
+      "name": "HiddenOrca",
+      "color": "#e07b39",
+      "payload": "HiddenOrca.txt",
+      "source_doc": null,
+      "nodes": [
+        {
+          "role": "post",
+          "id": 27290,
+          "utc": "2046-05-10 12:45:42",
+          "when": 2409569142.0,
+          "short_name": "saidit_post",
+          "target": "HiddenOrca.txt",
+          "actor": "Agent/person:john_windward"
+        },
+        {
+          "role": "cleanup_delete",
+          "id": 27296,
+          "utc": "2046-05-10 12:45:43",
+          "when": 2409569143.0,
+          "short_name": "delete_file",
+          "target": "HiddenOrca_further_instructions.md",
+          "actor": "Agent/person:john_windward"
+        },
+        {
+          "role": "cleanup_delete",
+          "id": 27302,
+          "utc": "2046-05-10 12:45:44",
+          "when": 2409569144.0,
+          "short_name": "delete_file",
+          "target": "HiddenOrca.txt",
+          "actor": "Agent/person:john_windward"
+        }
+      ]
+    }
+  ]
+}

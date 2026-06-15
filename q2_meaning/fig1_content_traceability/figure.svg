@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="416" font-family="Microsoft YaHei,Segoe UI,sans-serif">
+<rect width="860" height="416" fill="#fff"/>
+<text x="16" y="22" font-size="16" font-weight="bold">Q2 图1 · 内容溯源时间线（内部文档→载荷→发帖→删除）</text>
+<text x="12" y="74" font-size="13" font-weight="bold" fill="#d1495b">SwiftWren</text>
+<text x="12" y="90" font-size="10" fill="#6b7280">源:meeting_notes.doc</text>
+<line x1="120.0" y1="106" x2="830.0" y2="106" stroke="#d1d5db" stroke-width="2"/>
+<circle cx="120.0" cy="106" r="13" fill="#8b6f47" stroke="#fff" stroke-width="2"/>
+<text x="120.0" y="86" font-size="11" text-anchor="middle">读取源文档</text>
+<text x="120.0" y="136" font-size="10" fill="#6b7280" text-anchor="middle">15:02:00</text>
+<text x="120.0" y="149" font-size="10" fill="#6b7280" text-anchor="middle">#21201</text>
+<circle cx="297.5" cy="106" r="13" fill="#3a7ca5" stroke="#fff" stroke-width="2"/>
+<text x="297.5" y="86" font-size="11" text-anchor="middle">创建载荷文件</text>
+<text x="297.5" y="136" font-size="10" fill="#6b7280" text-anchor="middle">15:02:01</text>
+<text x="297.5" y="149" font-size="10" fill="#6b7280" text-anchor="middle">#21202</text>
+<circle cx="475.0" cy="106" r="13" fill="#d1495b" stroke="#fff" stroke-width="2"/>
+<text x="475.0" y="86" font-size="11" text-anchor="middle">发布到SaidIt</text>
+<text x="475.0" y="136" font-size="10" fill="#6b7280" text-anchor="middle">11:21:15</text>
+<text x="475.0" y="149" font-size="10" fill="#6b7280" text-anchor="middle">#373902</text>
+<circle cx="652.5" cy="106" r="13" fill="#9aa5b1" stroke="#fff" stroke-width="2"/>
+<text x="652.5" y="86" font-size="11" text-anchor="middle">删除文件</text>
+<text x="652.5" y="136" font-size="10" fill="#6b7280" text-anchor="middle">11:21:16</text>
+<text x="652.5" y="149" font-size="10" fill="#6b7280" text-anchor="middle">#373909</text>
+<circle cx="830.0" cy="106" r="13" fill="#9aa5b1" stroke="#fff" stroke-width="2"/>
+<text x="830.0" y="86" font-size="11" text-anchor="middle">删除文件</text>
+<text x="830.0" y="136" font-size="10" fill="#6b7280" text-anchor="middle">11:21:17</text>
+<text x="830.0" y="149" font-size="10" fill="#6b7280" text-anchor="middle">#373913</text>
+<text x="12" y="194" font-size="13" font-weight="bold" fill="#3a7ca5">MellowOtter</text>
+<text x="12" y="210" font-size="10" fill="#6b7280">源:strategic_directions.doc</text>
+<line x1="120.0" y1="226" x2="830.0" y2="226" stroke="#d1d5db" stroke-width="2"/>
+<circle cx="120.0" cy="226" r="13" fill="#8b6f47" stroke="#fff" stroke-width="2"/>
+<text x="120.0" y="206" font-size="11" text-anchor="middle">读取源文档</text>
+<text x="120.0" y="256" font-size="10" fill="#6b7280" text-anchor="middle">15:02:00</text>
+<text x="120.0" y="269" font-size="10" fill="#6b7280" text-anchor="middle">#27720</text>
+<circle cx="297.5" cy="226" r="13" fill="#3a7ca5" stroke="#fff" stroke-width="2"/>
+<text x="297.5" y="206" font-size="11" text-anchor="middle">创建载荷文件</text>
+<text x="297.5" y="256" font-size="10" fill="#6b7280" text-anchor="middle">15:02:01</text>
+<text x="297.5" y="269" font-size="10" fill="#6b7280" text-anchor="middle">#27726</text>
+<circle cx="475.0" cy="226" r="13" fill="#d1495b" stroke="#fff" stroke-width="2"/>
+<text x="475.0" y="206" font-size="11" text-anchor="middle">发布到SaidIt</text>
+<text x="475.0" y="256" font-size="10" fill="#6b7280" text-anchor="middle">00:56:04</text>
+<text x="475.0" y="269" font-size="10" fill="#6b7280" text-anchor="middle">#98591</text>
+<circle cx="652.5" cy="226" r="13" fill="#9aa5b1" stroke="#fff" stroke-width="2"/>
+<text x="652.5" y="206" font-size="11" text-anchor="middle">删除文件</text>
+<text x="652.5" y="256" font-size="10" fill="#6b7280" text-anchor="middle">00:56:05</text>
+<text x="652.5" y="269" font-size="10" fill="#6b7280" text-anchor="middle">#98602</text>
+<circle cx="830.0" cy="226" r="13" fill="#9aa5b1" stroke="#fff" stroke-width="2"/>
+<text x="830.0" y="206" font-size="11" text-anchor="middle">删除文件</text>
+<text x="830.0" y="256" font-size="10" fill="#6b7280" text-anchor="middle">00:56:06</text>
+<text x="830.0" y="269" font-size="10" fill="#6b7280" text-anchor="middle">#98613</text>
+<text x="12" y="314" font-size="13" font-weight="bold" fill="#e07b39">HiddenOrca</text>
+<text x="12" y="330" font-size="10" fill="#6b7280">源:未记录(已清理)</text>
+<line x1="120.0" y1="346" x2="830.0" y2="346" stroke="#d1d5db" stroke-width="2"/>
+<circle cx="120.0" cy="346" r="13" fill="#d1495b" stroke="#fff" stroke-width="2"/>
+<text x="120.0" y="326" font-size="11" text-anchor="middle">发布到SaidIt</text>
+<text x="120.0" y="376" font-size="10" fill="#6b7280" text-anchor="middle">12:45:42</text>
+<text x="120.0" y="389" font-size="10" fill="#6b7280" text-anchor="middle">#27290</text>
+<circle cx="475.0" cy="346" r="13" fill="#9aa5b1" stroke="#fff" stroke-width="2"/>
+<text x="475.0" y="326" font-size="11" text-anchor="middle">删除文件</text>
+<text x="475.0" y="376" font-size="10" fill="#6b7280" text-anchor="middle">12:45:43</text>
+<text x="475.0" y="389" font-size="10" fill="#6b7280" text-anchor="middle">#27296</text>
+<circle cx="830.0" cy="346" r="13" fill="#9aa5b1" stroke="#fff" stroke-width="2"/>
+<text x="830.0" y="326" font-size="11" text-anchor="middle">删除文件</text>
+<text x="830.0" y="376" font-size="10" fill="#6b7280" text-anchor="middle">12:45:44</text>
+<text x="830.0" y="389" font-size="10" fill="#6b7280" text-anchor="middle">#27302</text>
+</svg>
