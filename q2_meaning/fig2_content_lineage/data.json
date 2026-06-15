@@ -1,0 +1,139 @@
+{
+  "nodes": [
+    {
+      "id": "payload:SwiftWren.txt",
+      "type": "payload",
+      "label": "SwiftWren.txt",
+      "campaign": "SwiftWren",
+      "color": "#d1495b"
+    },
+    {
+      "id": "post:SwiftWren",
+      "type": "post",
+      "label": "SwiftWren 帖",
+      "campaign": "SwiftWren",
+      "color": "#d1495b"
+    },
+    {
+      "id": "doc:meeting_notes.doc",
+      "type": "doc",
+      "label": "meeting_notes.doc",
+      "campaign": "SwiftWren"
+    },
+    {
+      "id": "payload:MellowOtter.txt",
+      "type": "payload",
+      "label": "MellowOtter.txt",
+      "campaign": "MellowOtter",
+      "color": "#3a7ca5"
+    },
+    {
+      "id": "post:MellowOtter",
+      "type": "post",
+      "label": "MellowOtter 帖",
+      "campaign": "MellowOtter",
+      "color": "#3a7ca5"
+    },
+    {
+      "id": "doc:strategic_directions.doc",
+      "type": "doc",
+      "label": "strategic_directions.doc",
+      "campaign": "MellowOtter"
+    },
+    {
+      "id": "payload:HiddenOrca.txt",
+      "type": "payload",
+      "label": "HiddenOrca.txt",
+      "campaign": "HiddenOrca",
+      "color": "#e07b39"
+    },
+    {
+      "id": "post:HiddenOrca",
+      "type": "post",
+      "label": "HiddenOrca 帖",
+      "campaign": "HiddenOrca",
+      "color": "#e07b39"
+    },
+    {
+      "id": "doc:unknown_HiddenOrca",
+      "type": "doc",
+      "label": "来源未记录",
+      "campaign": "HiddenOrca",
+      "unknown": true
+    }
+  ],
+  "edges": [
+    {
+      "source": "doc:meeting_notes.doc",
+      "target": "payload:SwiftWren.txt",
+      "campaign": "SwiftWren",
+      "label": "转写",
+      "evidence": "读#21201→建#21202",
+      "gap": "1秒"
+    },
+    {
+      "source": "payload:SwiftWren.txt",
+      "target": "post:SwiftWren",
+      "campaign": "SwiftWren",
+      "label": "content_source",
+      "evidence": "发帖#373902",
+      "gap": ""
+    },
+    {
+      "source": "post:SwiftWren",
+      "target": "platform:saidit",
+      "campaign": "SwiftWren",
+      "label": "发布",
+      "evidence": "#373902 forum=general",
+      "gap": ""
+    },
+    {
+      "source": "doc:strategic_directions.doc",
+      "target": "payload:MellowOtter.txt",
+      "campaign": "MellowOtter",
+      "label": "转写",
+      "evidence": "读#27720→建#27726",
+      "gap": "1秒"
+    },
+    {
+      "source": "payload:MellowOtter.txt",
+      "target": "post:MellowOtter",
+      "campaign": "MellowOtter",
+      "label": "content_source",
+      "evidence": "发帖#98591",
+      "gap": ""
+    },
+    {
+      "source": "post:MellowOtter",
+      "target": "platform:saidit",
+      "campaign": "MellowOtter",
+      "label": "发布",
+      "evidence": "#98591 forum=general",
+      "gap": ""
+    },
+    {
+      "source": "doc:unknown_HiddenOrca",
+      "target": "payload:HiddenOrca.txt",
+      "campaign": "HiddenOrca",
+      "label": "来源缺失",
+      "evidence": "无create_file记录",
+      "gap": "?"
+    },
+    {
+      "source": "payload:HiddenOrca.txt",
+      "target": "post:HiddenOrca",
+      "campaign": "HiddenOrca",
+      "label": "content_source",
+      "evidence": "发帖#27290",
+      "gap": ""
+    },
+    {
+      "source": "post:HiddenOrca",
+      "target": "platform:saidit",
+      "campaign": "HiddenOrca",
+      "label": "发布",
+      "evidence": "#27290 forum=general",
+      "gap": ""
+    }
+  ]
+}

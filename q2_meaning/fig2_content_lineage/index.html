@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Q2 图2 · 内容血缘图</title>
+<script src="../../assets/d3.v7.min.js"></script>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Microsoft YaHei","Segoe UI",sans-serif;background:#f7f8fa;color:#1f2933;}
+  .wrap{display:flex;min-height:100vh;}
+  .main{flex:1;padding:20px 24px;}
+  .panel{width:300px;background:#fff;border-left:1px solid #e5e7eb;padding:18px 16px;}
+  h1{font-size:18px;margin:0 0 4px;}
+  .sub{color:#6b7280;font-size:13px;margin-bottom:14px;}
+  .panel h2{font-size:14px;margin:16px 0 8px;border-left:3px solid #e07b39;padding-left:8px;}
+  .opt{display:block;width:100%;text-align:left;border:1px solid #e5e7eb;background:#fff;
+       border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:13px;}
+  .opt:hover{border-color:#e07b39;}
+  .opt.active{background:#fff5ec;border-color:#e07b39;font-weight:bold;}
+  .opt small{display:block;color:#6b7280;font-weight:normal;margin-top:3px;font-size:12px;}
+  svg{background:#fff;border:1px solid #e5e7eb;border-radius:10px;}
+  .why{font-size:12px;color:#4b5563;line-height:1.7;}
+  .nlabel{font-size:11px;}
+  .elabel{font-size:10px;fill:#6b7280;}
+  .tip{position:absolute;pointer-events:none;background:#1f2933;color:#fff;padding:7px 9px;border-radius:6px;font-size:12px;opacity:0;max-width:240px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="main">
+    <h1>Q2 · 图2 内容血缘图</h1>
+    <div class="sub">从<b>内部文档</b>到 <b>SaidIt 帖子</b>的有向血缘，每条边标注<b>证据事件号</b></div>
+    <svg id="chart" width="860" height="460"></svg>
+  </div>
+  <div class="panel">
+    <h2>操作区 · 切换论证视角</h2>
+    <div id="opts"></div>
+    <h2>这个视角在论证什么</h2>
+    <div id="why" class="why"></div>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const typeColor={doc:"#8b6f47",payload:"#3a7ca5",post:"#d1495b",platform:"#6b7280"};
+const typeName={doc:"内部文档",payload:"载荷文件",post:"帖子",platform:"平台"};
+const colX={doc:150,payload:380,post:600,platform:790};
+const tip=d3.select("#tip");
+const views=[
+ {key:"all",name:"全部血缘",why:"三条链汇成一张血缘网，所有箭头最终都指向 <b>SaidIt</b>。<b>内部文档→载荷→帖子→平台</b>的方向一致，证明这是<b>系统性的内容外泄通道</b>。"},
+ {key:"SwiftWren",name:"SwiftWren 血缘",why:"<b>meeting_notes.doc</b> 经事件 21201/21202 转写为 SwiftWren.txt，再由发帖事件 373902 以 <b>content_source 字段</b>外发。证据链完整。"},
+ {key:"MellowOtter",name:"MellowOtter 血缘",why:"来源是 <b>strategic_directions.doc（战略文档）</b>，路径同构。说明不同帖子对应<b>不同机密文档</b>。"},
+ {key:"HiddenOrca",name:"HiddenOrca 血缘",why:"来源节点标为<b>「来源未记录」</b>——缺 create_file 日志。但 payload→post→平台 段仍完整，说明<b>痕迹被部分清理</b>，需结合其他链推断。"},
+];
+let cur="all",DATA=null;
+d3.json("./data.json").then(d=>{DATA=d;buildOpts();render();});
+function buildOpts(){
+  d3.select("#opts").selectAll("button").data(views).join("button")
+    .attr("class",d=>"opt"+(d.key===cur?" active":""))
+    .html(d=>`${d.name}<small>${d.key==='all'?'三条链合并血缘':'单条链证据路径'}</small>`)
+    .on("click",(e,d)=>{cur=d.key;buildOpts();render();});
+  d3.select("#why").html(views.find(v=>v.key===cur).why);
+}
+function render(){
+  const svg=d3.select("#chart");svg.selectAll("*").remove();
+  let nodes=DATA.nodes,edges=DATA.edges;
+  if(cur!=="all"){
+    nodes=DATA.nodes.filter(n=>n.campaign===cur||n.type==='platform');
+    edges=DATA.edges.filter(e=>e.campaign===cur);
+  }
+  // 垂直分布同列节点
+  const byCol={};nodes.forEach(n=>{(byCol[n.type]=byCol[n.type]||[]).push(n);});
+  const pos={};
+  Object.entries(byCol).forEach(([t,arr])=>{
+    arr.forEach((n,i)=>{pos[n.id]={x:colX[t],y:80+i*(330/Math.max(1,arr.length))+ (cur==='all'?40:140)};});
+  });
+  // 列标题
+  Object.entries(colX).forEach(([t,x])=>{
+    svg.append("text").attr("x",x).attr("y",36).attr("text-anchor","middle")
+       .attr("font-size",13).attr("font-weight","bold").attr("fill",typeColor[t]).text(typeName[t]);
+  });
+  svg.append("defs").append("marker").attr("id","a2").attr("viewBox","0 0 10 10")
+     .attr("refX",9).attr("refY",5).attr("markerWidth",7).attr("markerHeight",7).attr("orient","auto")
+     .append("path").attr("d","M0,0L10,5L0,10z").attr("fill","#94a3b8");
+  // edges
+  edges.forEach(e=>{
+    const s=pos[e.source],t=pos[e.target];if(!s||!t)return;
+    const mx=(s.x+t.x)/2;
+    svg.append("path").attr("d",`M${s.x+16},${s.y} C${mx},${s.y} ${mx},${t.y} ${t.x-16},${t.y}`)
+       .attr("fill","none").attr("stroke","#94a3b8").attr("stroke-width",1.6).attr("marker-end","url(#a2)");
+    svg.append("text").attr("class","elabel").attr("x",mx).attr("y",(s.y+t.y)/2-4).attr("text-anchor","middle").text(e.label);
+    svg.append("text").attr("class","elabel").attr("x",mx).attr("y",(s.y+t.y)/2+9).attr("text-anchor","middle").attr("fill","#9aa5b1").text(e.evidence);
+  });
+  // nodes
+  const g=svg.selectAll("g.n").data(nodes).enter().append("g")
+    .attr("transform",n=>`translate(${pos[n.id].x},${pos[n.id].y})`);
+  g.append("circle").attr("r",15).attr("fill",n=>n.unknown?"#fff":typeColor[n.type])
+   .attr("stroke",n=>n.unknown?"#d1495b":(n.color||typeColor[n.type]))
+   .attr("stroke-width",n=>n.unknown?2.5:2).attr("stroke-dasharray",n=>n.unknown?"4 3":null)
+   .on("mousemove",(e,n)=>tip.style("opacity",1).style("left",(e.pageX+12)+"px").style("top",(e.pageY-10)+"px")
+       .html(`<b>${n.label}</b><br>类型: ${typeName[n.type]}${n.campaign?'<br>链: '+n.campaign:''}`))
+   .on("mouseleave",()=>tip.style("opacity",0));
+  g.append("text").attr("class","nlabel").attr("y",-22).attr("text-anchor","middle")
+   .attr("fill",n=>n.unknown?"#d1495b":"#1f2933").text(n=>n.label);
+}
+</script>
+</body>
+</html>
