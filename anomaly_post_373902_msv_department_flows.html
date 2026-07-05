@@ -1,0 +1,2671 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MSV - Anomaly Post 373902</title>
+  <script src="./d3.v7.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #202428;
+      --muted: #66707a;
+      --rule: #d9dee3;
+      --soft-rule: #eef1f4;
+      --red: #d22f27;
+      --red-dark: #9d1f1a;
+      --queue: #307bd3;
+      --file: #307bd3;
+      --system: #555b62;
+      --post: #307bd3;
+      --degree-out: #f97316;
+      --degree-in: #9333ea;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+    }
+
+    main {
+      width: min(1380px, 100vw);
+      margin: 0 auto;
+      padding: 4px 18px 22px;
+    }
+
+    .topbar {
+      position: absolute;
+      top: 32px;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      pointer-events: none;
+    }
+
+    .topbar>* {
+      pointer-events: auto;
+    }
+
+    .company-inline {
+      color: #2c343b;
+      font-size: 11px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 1 1 auto;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      padding-bottom: 0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      padding: 3px 5px;
+      border-radius: 5px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .legend-item:hover {
+      border-color: #c9d1d8;
+      background: #f7f9fb;
+    }
+
+    .legend-item.off {
+      color: #6f7a84 !important;
+      opacity: .72;
+      text-decoration: line-through;
+    }
+
+    .key {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 0;
+      border-top: 2px solid currentColor;
+    }
+
+    .event-key-mark {
+      width: 28px;
+      height: 10px;
+      color: currentColor;
+      overflow: visible;
+    }
+
+    .queue-key { color: var(--queue); }
+    .file-key { color: var(--file); }
+    .post-key { color: var(--post); }
+
+    .chart-wrap {
+      position: relative;
+      overflow: visible;
+      padding-top: 0;
+    }
+
+    .aux-wrap {
+      margin: 6px 0 18px;
+      padding: 10px 0 0;
+    }
+
+    .aux-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .aux-pane-title {
+      color: #2c343b;
+      font-size: 11px;
+      font-weight: 760;
+      margin: 0 0 6px;
+    }
+
+    .aux-subtitle {
+      color: #66707a;
+      font-size: 11px;
+      margin: 0 0 10px;
+      min-height: 30px;
+      line-height: 1.35;
+    }
+
+    svg {
+      display: block;
+      background: #fff;
+    }
+
+    .aux-pane svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .row-rule {
+      stroke: #c5ced6;
+      stroke-width: 1;
+      stroke-dasharray: 3 7;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .row-rule.lane-focus {
+      stroke: #1f9d55;
+      stroke-width: 1.7;
+      stroke-dasharray: none;
+    }
+
+    .row-hit {
+      stroke: transparent;
+      stroke-width: 14;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .lane-label {
+      font-size: 11px;
+      dominant-baseline: middle;
+      text-anchor: start;
+      fill: #2b343a;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lane-label.system {
+      fill: #111;
+      font-weight: 600;
+    }
+
+    .lane-label.lane-focus {
+      fill: #14783e;
+      font-weight: 780;
+    }
+
+    .lane-select-item {
+      cursor: pointer;
+    }
+
+    .lane-checkbox {
+      fill: #ffffff;
+      stroke: #9aa6b2;
+      stroke-width: 1.1;
+    }
+
+    .lane-checkbox-tick {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lane-select-item.selected .lane-checkbox {
+      fill: #2563eb;
+      stroke: #2563eb;
+    }
+
+    .lane-select-item.selected .lane-checkbox-tick {
+      opacity: 1;
+    }
+
+    .dept-panel-band {
+      opacity: .12;
+    }
+
+    .hierarchy-label {
+      font-size: 11px;
+      dominant-baseline: middle;
+      fill: #2b343a;
+      font-weight: 560;
+      pointer-events: none;
+    }
+
+    .hierarchy-label.system {
+      fill: #111;
+      font-weight: 560;
+    }
+
+    .hierarchy-label.dept-lead {
+      fill: var(--red);
+      font-weight: 760;
+    }
+
+    .hierarchy-header {
+      fill: #2c343b;
+      font-size: 11px;
+      font-weight: 760;
+      dominant-baseline: middle;
+    }
+
+    .hierarchy-subheader {
+      fill: #66707a;
+      font-size: 10px;
+      font-weight: 700;
+      dominant-baseline: middle;
+      text-transform: uppercase;
+    }
+
+    .hierarchy-toggle-line {
+      stroke: transparent;
+    }
+
+    .hierarchy-toggle-slot {
+      fill: #ffffff;
+    }
+
+    .hierarchy-toggle-hit {
+      fill: #ffffff;
+      stroke: transparent;
+      cursor: pointer;
+    }
+
+    .hierarchy-toggle-glyph {
+      fill: none;
+      stroke: #314355;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .lane-panel-bg {
+      fill: #fff;
+      stroke: none;
+    }
+
+    .degree-bar-bg {
+      fill: #eef2f5;
+    }
+
+    .degree-bar-out {
+      fill: var(--degree-out);
+    }
+
+    .degree-bar-in {
+      fill: var(--degree-in);
+    }
+
+    .degree-text {
+      fill: #26313a;
+      font-size: 10px;
+      dominant-baseline: middle;
+      font-weight: 650;
+      pointer-events: none;
+    }
+
+    .degree-text.inside {
+      fill: #fff;
+    }
+
+    .axis path,
+    .axis line {
+      stroke: #aeb7c0;
+    }
+
+    .axis text {
+      fill: #3b464e;
+      font-size: 11px;
+    }
+
+    .event-edge {
+      fill: none;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .event-edge.focus {
+      stroke-width: 2.2 !important;
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 5px rgb(48 123 211 / 42%));
+    }
+
+    .event-edge.lane-outgoing {
+      stroke: var(--degree-out) !important;
+      stroke-width: 1.45 !important;
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 3px rgb(249 115 22 / 28%));
+    }
+
+    .event-edge.lane-incoming {
+      stroke: var(--degree-in) !important;
+      stroke-width: 1.45 !important;
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 3px rgb(147 51 234 / 28%));
+    }
+
+    .event-edge.pair-focus {
+      stroke: #2563eb !important;
+      stroke-width: 1.75 !important;
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 4px rgb(37 99 235 / 28%));
+    }
+
+    .event-edge.dept-focus {
+      stroke: #7c3aed !important;
+      stroke-width: 2.2 !important;
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 5px rgb(124 58 237 / 35%));
+    }
+
+    .event-point {
+      stroke: #fff;
+      stroke-width: 1.2;
+      pointer-events: all;
+      cursor: pointer;
+    }
+
+    .event-point.focus {
+      stroke: #1d4f91;
+      stroke-width: 2;
+      filter: drop-shadow(0 0 5px rgb(48 123 211 / 42%));
+    }
+
+    .event-point.dept-focus {
+      fill: #7c3aed !important;
+      stroke: #ffffff;
+      stroke-width: 1.8;
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 5px rgb(124 58 237 / 35%));
+    }
+
+    .event-point.pair-focus {
+      stroke: #2563eb !important;
+      stroke-width: 2 !important;
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 4px rgb(37 99 235 / 24%));
+    }
+
+    .pair-arrow {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.45;
+      pointer-events: none;
+    }
+
+    .pair-arrow.outbound {
+      stroke: var(--degree-out);
+    }
+
+    .pair-arrow.inbound {
+      stroke: var(--degree-in);
+    }
+
+    .pair-arrow-label {
+      fill: #26313a;
+      font-size: 10px;
+      font-weight: 760;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .pair-arrow-label.outbound {
+      fill: var(--degree-out);
+    }
+
+    .pair-arrow-label.inbound {
+      fill: var(--degree-in);
+    }
+
+    .pair-repeat-marker {
+      fill: #ffffff;
+      stroke: #2563eb;
+      stroke-width: 1.4;
+      pointer-events: all;
+      cursor: pointer;
+    }
+
+    .pair-repeat-text {
+      fill: #2563eb;
+      font-size: 9px;
+      font-weight: 760;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+
+    .summary-flow-line {
+      fill: none;
+      stroke: #2563eb;
+      stroke-linecap: round;
+      opacity: .7;
+      pointer-events: stroke;
+      cursor: pointer;
+      filter: drop-shadow(0 0 3px rgb(37 99 235 / 16%));
+    }
+
+    .summary-flow-label {
+      fill: #1d4ed8;
+      font-size: 10px;
+      font-weight: 780;
+      dominant-baseline: middle;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .zoom-capture {
+      fill: transparent;
+      pointer-events: all;
+      cursor: grab;
+    }
+
+    .zoom-capture:active {
+      cursor: grabbing;
+    }
+
+    .self-event {
+      stroke: #fff;
+      stroke-width: 1.2;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .tooltip {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      min-width: 270px;
+      max-width: 430px;
+      padding: 10px 12px;
+      background: rgb(255 255 255 / 96%);
+      border: 1px solid #c8d0d8;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgb(24 38 51 / 18%);
+      opacity: 0;
+      transform: translate(-50%, calc(-100% - 14px));
+      transition: opacity 100ms ease;
+    }
+
+    .tooltip strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .tooltip div {
+      margin-top: 3px;
+      color: #263038;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .tooltip .muted {
+      color: var(--muted);
+      display: inline-block;
+      min-width: 76px;
+    }
+
+    .chord-group path {
+      stroke: #ffffff;
+      stroke-width: 1.1;
+    }
+
+    .chord-group text {
+      fill: #28323a;
+      font-size: 11px;
+      font-weight: 650;
+      dominant-baseline: middle;
+    }
+
+    .chord-ribbon {
+      opacity: .56;
+      stroke: rgb(255 255 255 / 60%);
+      stroke-width: .6;
+      cursor: pointer;
+    }
+
+    .chord-ribbon.dimmed {
+      opacity: .56;
+    }
+
+    .chord-ribbon.selected {
+      opacity: .9;
+      stroke: rgb(255 255 255 / 85%);
+      stroke-width: 1;
+    }
+
+    .chord-group.dimmed path,
+    .chord-group.dimmed text {
+      opacity: 1;
+    }
+
+    .chord-group.selected path {
+      stroke: #ffffff;
+      stroke-width: 1.4;
+    }
+
+    .chord-group.selected text {
+      fill: #28323a;
+      font-weight: 760;
+    }
+
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="aux-wrap">
+      <div class="aux-grid">
+        <div class="aux-pane">
+          <p class="aux-pane-title">Department</p>
+          <p class="aux-subtitle" id="auxDeptSubtitle">Cross-department assign_task flows. Click a ribbon to open the team view.</p>
+          <svg id="departmentChord" role="img" aria-label="Directed chord diagram of cross-department propagation for anomalous post 373902"></svg>
+        </div>
+        <div class="aux-pane">
+          <p class="aux-pane-title">Team</p>
+          <p class="aux-subtitle" id="auxTeamSubtitle">Waiting for a department pair.</p>
+          <svg id="teamChord" role="img" aria-label="Directed chord diagram of cross-team propagation for anomalous post 373902"></svg>
+        </div>
+        <div class="aux-pane">
+          <p class="aux-pane-title">Person</p>
+          <p class="aux-subtitle" id="auxPersonSubtitle">Waiting for a team pair.</p>
+          <svg id="personChord" role="img" aria-label="Directed chord diagram of person-to-person propagation for anomalous post 373902"></svg>
+        </div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="topbar">
+        <div class="company-inline">Tenant Thread</div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <svg id="chart" role="img" aria-label="Massive sequence view for anomaly post 373902 propagation"></svg>
+    </div>
+    <div id="tooltip" class="tooltip"></div>
+  </main>
+
+  <script>
+    const DATA_URL = "/api/anomaly-post-373902/events";
+    const departmentOrder = [
+      "Executive Suite",
+      "Products",
+      "Human Resources",
+      "Legal",
+      "Information Technologies",
+      "Customer Support",
+      "Systems"
+    ];
+    const departmentColors = new Map([
+      ["Executive Suite", "#f8e473"],
+      ["Products", "#ffb40f"],
+      ["Human Resources", "#e41e71"],
+      ["Legal", "#ff9191"],
+      ["Information Technologies", "#a7b408"],
+      ["Customer Support", "#96c1dd"],
+      ["Systems", "#d6dbe0"]
+    ]);
+    const eventColors = new Map([
+      ["assign_task", "#2f7ed8"],
+      ["accept_task", "#5b8def"],
+      ["self_read_trigger", "#f28e2b"],
+      ["begin", "#22a060"],
+      ["end", "#f97316"]
+    ]);
+    const eventTypes = [
+      { id: "assign_task", label: "assign_task", line: true, symbol: "circle" },
+      { id: "accept_task", label: "accept_task", line: true, symbol: "square" },
+      { id: "self_read_trigger", label: "self_read_trigger", line: false, symbol: "circle" },
+      { id: "begin", label: "create_file+read_file(begin)", line: false, symbol: "circle" },
+      { id: "end", label: "saidit_post_check+saidit_post(end)", line: false, symbol: "circle" }
+    ];
+    const companyName = "Tenant Thread";
+    const panelMetrics = {
+      padding: 18,
+      departmentWidth: 188,
+      teamWidth: 132,
+      personWidth: 132,
+      toggleWidth: 18,
+      gap: 18,
+      degreeWidth: 116
+    };
+    const headerMetrics = {
+      titleY: 42,
+      subheaderY: 68,
+      contentTop: 92
+    };
+    const teamBoundaryStretch = 14;
+
+    const svg = d3.select("#chart");
+    const chordSvg = d3.select("#departmentChord");
+    const teamChordSvg = d3.select("#teamChord");
+    const personChordSvg = d3.select("#personChord");
+    const auxDeptSubtitle = d3.select("#auxDeptSubtitle");
+    const auxTeamSubtitle = d3.select("#auxTeamSubtitle");
+    const auxPersonSubtitle = d3.select("#auxPersonSubtitle");
+    const tooltip = d3.select("#tooltip");
+    const legend = d3.select("#legend");
+    const fmtAxis = d3.timeFormat("%m-%d");
+    const fmtFull = d3.timeFormat("%Y-%m-%d %H:%M:%S");
+    const propagationDepartments = departmentOrder.filter(d => d !== "Systems");
+
+    let data;
+    let orgInfo;
+    let baseEvents;
+    let viewEvents;
+    let lanes;
+    let personLanes;
+    let fullDomain;
+    let currentDomain;
+    let x;
+    let y;
+    let personYMap;
+    let laneYMap;
+    let laneBoundsMap;
+    let width;
+    let height;
+    let mainBottom;
+    let contentTop;
+    let zoomBehavior;
+    let suppressZoom = false;
+    const selectedLanes = new Set();
+    const activeEventTypes = new Set(eventTypes.map(d => d.id));
+    let showSummaryFlows = false;
+    let activeDepartment = null;
+    let departmentMode = "outgoing";
+    let hierarchyDepth = 1;
+    let viewLevel = "department";
+    let selectedDepartmentPair = null;
+    let selectedTeamPair = null;
+
+    d3.json(DATA_URL).then((chain) => {
+      data = chain;
+      const org = chain.org || [];
+      orgInfo = new Map(org.map(d => [d["Agent/person"], d]));
+      baseEvents = chain.events.map((d, i) => normalizeEvent(d, i, orgInfo));
+      fullDomain = normalizeDomain(d3.extent(baseEvents, d => d.time));
+      currentDomain = fullDomain.slice();
+      syncViewLevelFromDepth();
+      rebuildView();
+      drawLegend();
+      drawDepartmentChord();
+      render();
+      window.addEventListener("resize", render);
+    }).catch((error) => {
+      legend.text(`Database API failed: ${error.message}. Start scripts/serve_373902_db_view.py first.`);
+    });
+
+    function rebuildView() {
+      viewEvents = baseEvents.map(d => aggregateEvent(d, viewLevel));
+      lanes = makeLanes(viewEvents);
+      personLanes = makeLanes(baseEvents.map(d => aggregateEvent(d, "person")));
+      selectedLanes.clear();
+    }
+
+    function render() {
+      drawDepartmentChord();
+      const layout = panelLayout();
+      const margin = { top: headerMetrics.contentTop, right: 28, bottom: 58, left: layout.panelWidth };
+      const rowStep = 24;
+      width = Math.max(1240, Math.min(1700, document.querySelector(".chart-wrap").clientWidth || 1380));
+      contentTop = margin.top;
+      buildPersonYMap(margin.top, rowStep);
+      mainBottom = d3.max(personLanes, d => y(d.id)) + rowStep / 2;
+      height = mainBottom + margin.bottom + 8;
+      svg.attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height);
+      svg.selectAll("*").remove();
+      defineContentClip(margin);
+
+      x = d3.scaleTime().domain(currentDomain).range([width - margin.right, margin.left]);
+      buildLaneGeometry(rowStep);
+
+      setupZoom(margin);
+      drawDepartmentBands(margin, rowStep);
+      drawLanePanel(margin, rowStep, layout);
+      drawRows(margin);
+      drawAxes(margin);
+      drawEdges();
+      applyLaneFocus();
+      applyDepartmentFocus();
+      drawPairAnalysis();
+    }
+
+    function buildPersonYMap(top, rowStep) {
+      personYMap = new Map();
+      let blockStart = top + rowStep / 2;
+      let block = [];
+      const flushBlock = () => {
+        if (!block.length) return;
+        const positions = [0];
+        for (let i = 1; i < block.length; i += 1) {
+          const prev = block[i - 1];
+          const curr = block[i];
+          const sameTeam = personTeamGroup(prev) === personTeamGroup(curr);
+          const step = rowStep + (sameTeam ? 0 : teamBoundaryStretch);
+          positions.push(positions[i - 1] + step);
+        }
+        block.forEach((lane, index) => {
+          personYMap.set(lane.id, blockStart + positions[index]);
+        });
+        blockStart += (positions[positions.length - 1] || 0) + rowStep;
+        block = [];
+      };
+
+      for (const lane of personLanes) {
+        if (!block.length || lane.department === block[0].department) {
+          block.push(lane);
+        } else {
+          flushBlock();
+          block.push(lane);
+        }
+      }
+      flushBlock();
+      y = id => personYMap.get(id);
+    }
+
+    function defineContentClip(margin) {
+      const defs = svg.append("defs");
+      defs.append("clipPath")
+        .attr("id", "content-clip")
+        .append("rect")
+        .attr("x", 0)
+        .attr("y", contentTop)
+        .attr("width", width)
+        .attr("height", Math.max(1, height - contentTop));
+    }
+
+    function setupZoom(margin) {
+      zoomBehavior = d3.zoom()
+        .scaleExtent([1, 220])
+        .translateExtent([[margin.left, 0], [width - margin.right, height]])
+        .extent([[margin.left, 0], [width - margin.right, height]])
+        .filter(event => !event.ctrlKey && !event.button)
+        .on("zoom", event => {
+          if (suppressZoom) return;
+          const base = d3.scaleTime().domain(fullDomain).range([width - margin.right, margin.left]);
+          currentDomain = normalizeDomain(event.transform.rescaleX(base).domain());
+          render();
+        });
+
+      svg.call(zoomBehavior);
+      const base = d3.scaleTime().domain(fullDomain).range([width - margin.right, margin.left]);
+      const zoomTransform = domainToTransform(base, currentDomain);
+      suppressZoom = true;
+      svg.call(zoomBehavior.transform, zoomTransform);
+      suppressZoom = false;
+
+      svg.append("rect")
+        .attr("class", "zoom-capture")
+        .attr("x", margin.left)
+        .attr("y", margin.top - 30)
+        .attr("width", width - margin.left - margin.right)
+        .attr("height", mainBottom - margin.top + 58)
+        .lower();
+    }
+
+    function domainToTransform(base, domain) {
+      const x0 = base(domain[0]);
+      const x1 = base(domain[1]);
+      const k = (base.range()[1] - base.range()[0]) / (x1 - x0);
+      return d3.zoomIdentity.translate(base.range()[0] - x0 * k, 0).scale(k);
+    }
+
+    function normalizeDomain(domain) {
+      return domain.slice().sort((a, b) => d3.ascending(+a, +b));
+    }
+
+    function syncViewLevelFromDepth() {
+      viewLevel = {
+        1: "department",
+        2: "team",
+        3: "person"
+      }[hierarchyDepth] || "person";
+    }
+
+    function panelLayout() {
+      const layout = {
+        departmentX: panelMetrics.padding,
+        teamX: null,
+        personX: null,
+        toggle1X: null,
+        toggle2X: null,
+        degreeX: null,
+        degreeW: panelMetrics.degreeWidth,
+        panelWidth: null
+      };
+      const deptRight = layout.departmentX + panelMetrics.departmentWidth;
+      layout.toggle1X = deptRight + 9;
+      let cursorX = layout.toggle1X + panelMetrics.toggleWidth + panelMetrics.gap;
+      if (hierarchyDepth >= 2) {
+        layout.teamX = cursorX;
+        const teamRight = layout.teamX + panelMetrics.teamWidth;
+        layout.toggle2X = teamRight + 9;
+        cursorX = layout.toggle2X + panelMetrics.toggleWidth + panelMetrics.gap;
+      }
+      if (hierarchyDepth >= 3) {
+        layout.personX = cursorX;
+        cursorX = layout.personX + panelMetrics.personWidth + panelMetrics.gap;
+      }
+      layout.degreeX = cursorX;
+      layout.panelWidth = layout.degreeX + layout.degreeW + panelMetrics.padding;
+      return layout;
+    }
+
+    function buildLaneGeometry(rowStep) {
+      laneYMap = new Map();
+      laneBoundsMap = new Map();
+      for (const lane of lanes) {
+        const ids = memberPersonIds(lane);
+        const ys = ids.map(id => y(id)).filter(value => Number.isFinite(value));
+        if (!ys.length) continue;
+        laneYMap.set(lane.id, d3.mean(ys));
+        laneBoundsMap.set(lane.id, {
+          y0: d3.min(ys) - rowStep / 2,
+          y1: d3.max(ys) + rowStep / 2
+        });
+      }
+    }
+
+    function laneY(id) {
+      return laneYMap.get(id) ?? y(id);
+    }
+
+    function laneBounds(id) {
+      return laneBoundsMap.get(id) || { y0: y(id), y1: y(id) };
+    }
+
+    function personTeamGroup(lane) {
+      if (lane.type === "system") return `system|${lane.id}`;
+      return `${lane.department}|${normalizedTeamName(lane.team, lane.title)}`;
+    }
+
+    function drawLegend() {
+      const item = legend.selectAll("button.event-type-toggle")
+        .data(eventTypes, d => d.id)
+        .join("button")
+        .attr("class", d => activeEventTypes.has(d.id) ? "legend-item event-type-toggle" : "legend-item event-type-toggle off")
+        .style("color", d => activeEventTypes.has(d.id) ? eventColor(d.id) : "#6f7a84")
+        .attr("type", "button")
+        .attr("title", "Click to show/hide this event type")
+        .on("click", (event, d) => {
+          if (activeEventTypes.has(d.id)) activeEventTypes.delete(d.id);
+          else activeEventTypes.add(d.id);
+          drawLegend();
+          render();
+        });
+
+      item.selectAll("*").remove();
+      const mark = item.append("svg")
+        .attr("class", "event-key-mark")
+        .attr("viewBox", "0 0 28 10")
+        .attr("aria-hidden", "true");
+      mark.filter(d => d.line)
+        .append("line")
+        .attr("x1", 5)
+        .attr("y1", 5)
+        .attr("x2", 28)
+        .attr("y2", 5)
+        .attr("stroke", "currentColor")
+        .attr("stroke-width", 2);
+      mark.append("path")
+        .attr("d", d => eventSymbolPath(d.symbol, 62))
+        .attr("transform", "translate(5,5)")
+        .attr("fill", "currentColor")
+        .attr("stroke", "#fff")
+        .attr("stroke-width", 1);
+      item.append("span").text(d => d.label);
+
+      const summaryButton = legend.selectAll("button.summary-flow-toggle")
+        .data([null])
+        .join("button")
+        .attr("class", showSummaryFlows ? "legend-item summary-flow-toggle" : "legend-item summary-flow-toggle off")
+        .attr("type", "button")
+        .attr("title", "Show/hide merged propagation arrows on the right")
+        .style("color", showSummaryFlows ? "#2563eb" : "#6f7a84")
+        .on("click", () => {
+          showSummaryFlows = !showSummaryFlows;
+          drawLegend();
+          render();
+        });
+      summaryButton.selectAll("*").remove();
+      summaryButton.append("span").text("show_summary_flows");
+    }
+
+    function drawDepartmentChord() {
+      const departmentModel = departmentChordModel();
+      drawChordPanel({
+        svg: chordSvg,
+        model: departmentModel,
+        subtitle: auxDeptSubtitle,
+        emptyText: "No cross-department flows",
+        selectedLink: selectedDepartmentPair ? {
+          sourceId: selectedDepartmentPair.sourceDepartment,
+          targetId: selectedDepartmentPair.targetDepartment
+        } : null,
+        onRibbonClick: (event, ribbon) => {
+          const source = departmentModel.nodes[ribbon.source.index];
+          const target = departmentModel.nodes[ribbon.target.index];
+          event.stopPropagation();
+          selectedDepartmentPair = {
+            sourceDepartment: source.department,
+            targetDepartment: target.department
+          };
+          selectedTeamPair = null;
+          drawDepartmentChord();
+        },
+        onBackgroundClick: () => {
+          selectedDepartmentPair = null;
+          selectedTeamPair = null;
+          drawDepartmentChord();
+        }
+      });
+
+      const teamModel = selectedDepartmentPair ? teamChordModel(selectedDepartmentPair) : null;
+      drawChordPanel({
+        svg: teamChordSvg,
+        model: teamModel,
+        subtitle: auxTeamSubtitle,
+        emptyText: selectedDepartmentPair ? "No team flows in this department pair" : "Waiting for a department pair.",
+        selectedLink: selectedTeamPair ? {
+          sourceId: selectedTeamPair.sourceTeamId,
+          targetId: selectedTeamPair.targetTeamId
+        } : null,
+        onRibbonClick: teamModel ? (event, ribbon) => {
+          const source = teamModel.nodes[ribbon.source.index];
+          const target = teamModel.nodes[ribbon.target.index];
+          event.stopPropagation();
+          selectedTeamPair = {
+            sourceDepartment: source.department,
+            targetDepartment: target.department,
+            sourceTeamId: source.id,
+            targetTeamId: target.id
+          };
+          drawDepartmentChord();
+        } : null,
+        onBackgroundClick: teamModel ? () => {
+          selectedTeamPair = null;
+          drawDepartmentChord();
+        } : null
+      });
+
+      const personModel = selectedTeamPair ? personChordModel(selectedTeamPair) : null;
+      drawChordPanel({
+        svg: personChordSvg,
+        model: personModel,
+        subtitle: auxPersonSubtitle,
+        emptyText: selectedTeamPair ? "No person flows in this team pair" : "Waiting for a team pair."
+      });
+    }
+
+    function drawChordPanel({ svg, model, subtitle, emptyText, onRibbonClick, onBackgroundClick, selectedLink }) {
+      const host = svg.node()?.parentElement;
+      const width = Math.max(280, Math.min(380, host?.clientWidth || 340));
+      const height = 320;
+      const outerRadius = Math.min(width * 0.28, 94);
+      const innerRadius = outerRadius - 16;
+      const centerX = width / 2;
+      const centerY = 182;
+
+      svg.attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height);
+      svg.selectAll("*").remove();
+      svg.on("click", onBackgroundClick || null);
+
+      if (!model) {
+        subtitle.text(emptyText);
+        svg.append("text")
+          .attr("x", width / 2)
+          .attr("y", height / 2)
+          .attr("text-anchor", "middle")
+          .attr("fill", "#94a3b8")
+          .attr("font-size", 12)
+          .text("...");
+        return;
+      }
+
+      subtitle.text(model.subtitle);
+      const totalFlow = d3.sum(model.matrix.flat());
+      if (!totalFlow) {
+        svg.append("text")
+          .attr("x", width / 2)
+          .attr("y", height / 2)
+          .attr("text-anchor", "middle")
+          .attr("fill", "#94a3b8")
+          .attr("font-size", 12)
+          .text(emptyText);
+        return;
+      }
+
+      const chordLayout = d3.chordDirected()
+        .padAngle(0.05)
+        .sortSubgroups(d3.descending)
+        .sortChords(d3.descending)(model.matrix);
+
+      const root = svg.append("g").attr("transform", `translate(${centerX},${centerY})`);
+      const groups = root.append("g")
+        .selectAll("g")
+        .data(chordLayout.groups)
+        .join("g")
+        .attr("class", "chord-group");
+
+      groups.append("path")
+        .attr("d", d3.arc().innerRadius(innerRadius).outerRadius(outerRadius))
+        .attr("fill", d => nodeFill(model.nodes[d.index]));
+
+      groups.append("text")
+        .each(d => { d.angle = (d.startAngle + d.endAngle) / 2; })
+        .attr("transform", d => {
+          const rotate = d.angle * 180 / Math.PI - 90;
+          const flip = d.angle > Math.PI ? 180 : 0;
+          return `rotate(${rotate}) translate(${outerRadius + 16}) rotate(${flip})`;
+        })
+        .attr("text-anchor", d => d.angle > Math.PI ? "end" : "start")
+        .text(d => model.nodes[d.index].label)
+        .on("pointerenter", (event, d) => {
+          highlightChordGroup(svg, d.index);
+          showChordGroupTooltip(event, model, d.index);
+        })
+        .on("pointermove", moveTooltip)
+        .on("pointerleave", () => {
+          applyChordSelection(svg, model, selectedLink);
+          hideTooltip();
+        });
+
+      root.append("g")
+        .selectAll("path")
+        .data(chordLayout)
+        .join("path")
+        .attr("class", "chord-ribbon")
+        .attr("d", d3.ribbonArrow().radius(innerRadius - 1).padAngle(1 / innerRadius))
+        .attr("fill", d => nodeFill(model.nodes[d.source.index]))
+        .on("pointerenter", (event, d) => {
+          highlightChordPair(svg, d.source.index, d.target.index);
+          showChordRibbonTooltip(event, model, d);
+        })
+        .on("pointermove", moveTooltip)
+        .on("pointerleave", () => {
+          applyChordSelection(svg, model, selectedLink);
+          hideTooltip();
+        })
+        .on("click", onRibbonClick || null);
+
+      applyChordSelection(svg, model, selectedLink);
+    }
+
+    function departmentChordModel() {
+      const nodes = propagationDepartments.map(department => ({
+        id: department,
+        label: department,
+        department,
+        kind: "department"
+      }));
+      const index = new Map(nodes.map((node, i) => [node.id, i]));
+      const matrix = nodes.map(() => nodes.map(() => 0));
+      for (const event of baseEvents) {
+        if (!isPropagationBaseEvent(event)) continue;
+        if (event.sourceDepartment === event.targetDepartment) continue;
+        if (!index.has(event.sourceDepartment) || !index.has(event.targetDepartment)) continue;
+        matrix[index.get(event.sourceDepartment)][index.get(event.targetDepartment)] += 1;
+      }
+      const subtitle = selectedDepartmentPair
+        ? `Selected path: ${selectedDepartmentPair.sourceDepartment} -> ${selectedDepartmentPair.targetDepartment}`
+        : "Cross-department assign_task flows. Click a ribbon to open the team view.";
+      return { level: "department", nodes, matrix, subtitle };
+    }
+
+    function teamChordModel(context) {
+      const { sourceDepartment, targetDepartment } = context;
+      const events = baseEvents.filter(event =>
+        isPropagationBaseEvent(event)
+        && event.sourceDepartment === sourceDepartment
+        && event.targetDepartment === targetDepartment
+      );
+      const nodes = chordNodesForTeams(events, [sourceDepartment, targetDepartment]);
+      const index = new Map(nodes.map((node, i) => [node.id, i]));
+      const matrix = nodes.map(() => nodes.map(() => 0));
+      for (const event of events) {
+        const sourceId = teamEntityId(event.sourceInfo);
+        const targetId = teamEntityId(event.targetInfo);
+        if (!index.has(sourceId) || !index.has(targetId)) continue;
+        matrix[index.get(sourceId)][index.get(targetId)] += 1;
+      }
+      return {
+        level: "team",
+        nodes,
+        matrix,
+        subtitle: `Only ${sourceDepartment} -> ${targetDepartment}`
+      };
+    }
+
+    function personChordModel(context) {
+      const { sourceDepartment, targetDepartment, sourceTeamId, targetTeamId } = context;
+      const events = baseEvents.filter(event =>
+        isPropagationBaseEvent(event)
+        && event.sourceDepartment === sourceDepartment
+        && event.targetDepartment === targetDepartment
+        && teamEntityId(event.sourceInfo) === sourceTeamId
+        && teamEntityId(event.targetInfo) === targetTeamId
+      );
+      const nodes = chordNodesForPeople(events, [sourceDepartment, targetDepartment]);
+      const index = new Map(nodes.map((node, i) => [node.id, i]));
+      const matrix = nodes.map(() => nodes.map(() => 0));
+      for (const event of events) {
+        if (!index.has(event.rawSource) || !index.has(event.rawTarget)) continue;
+        matrix[index.get(event.rawSource)][index.get(event.rawTarget)] += 1;
+      }
+      return {
+        level: "person",
+        nodes,
+        matrix,
+        subtitle: `Only ${teamLabelFromId(sourceTeamId)} -> ${teamLabelFromId(targetTeamId)}`
+      };
+    }
+
+    function chordNodesForTeams(events, departments) {
+      const seen = new Map();
+      for (const event of events) {
+        for (const info of [event.sourceInfo, event.targetInfo]) {
+          const id = teamEntityId(info);
+          if (!seen.has(id)) {
+            seen.set(id, {
+              id,
+              label: normalizedTeamName(info.team, info.title),
+              department: info.department,
+              team: normalizedTeamName(info.team, info.title),
+              kind: "team"
+            });
+          }
+        }
+      }
+      return Array.from(seen.values()).sort((a, b) =>
+        d3.ascending(departments.indexOf(a.department), departments.indexOf(b.department))
+        || d3.ascending(teamOrderRank(a.team), teamOrderRank(b.team))
+        || d3.ascending(a.label, b.label)
+      );
+    }
+
+    function chordNodesForPeople(events, departments) {
+      const seen = new Map();
+      for (const event of events) {
+        for (const [id, info] of [[event.rawSource, event.sourceInfo], [event.rawTarget, event.targetInfo]]) {
+          if (!seen.has(id)) {
+            seen.set(id, {
+              id,
+              label: id,
+              department: info.department,
+              team: normalizedTeamName(info.team, info.title),
+              title: info.title,
+              kind: "person"
+            });
+          }
+        }
+      }
+      return Array.from(seen.values()).sort((a, b) =>
+        d3.ascending(departments.indexOf(a.department), departments.indexOf(b.department))
+        || d3.ascending(teamOrderRank(a.team), teamOrderRank(b.team))
+        || d3.ascending(a.label, b.label)
+      );
+    }
+
+    function teamEntityId(info) {
+      return `${info.department} / ${normalizedTeamName(info.team, info.title)}`;
+    }
+
+    function teamLabelFromId(id) {
+      return String(id || "").split(" / ").slice(1).join(" / ") || id;
+    }
+
+    function highlightChordGroup(hostSvg, groupIndex) {
+      hostSvg.selectAll(".chord-group")
+        .classed("dimmed", d => d.index !== groupIndex);
+      hostSvg.selectAll(".chord-ribbon")
+        .classed("dimmed", d => d.source.index !== groupIndex && d.target.index !== groupIndex);
+    }
+
+    function highlightChordPair(hostSvg, sourceIndex, targetIndex) {
+      hostSvg.selectAll(".chord-group")
+        .classed("dimmed", d => d.index !== sourceIndex && d.index !== targetIndex);
+      hostSvg.selectAll(".chord-ribbon")
+        .classed("dimmed", d => !(d.source.index === sourceIndex && d.target.index === targetIndex));
+    }
+
+    function clearChordHighlight(hostSvg) {
+      hostSvg.selectAll(".chord-group").classed("dimmed", false);
+      hostSvg.selectAll(".chord-ribbon").classed("dimmed", false);
+    }
+
+    function applyChordSelection(hostSvg, model, selectedLink) {
+      const selectedIds = selectedLink ? new Set([selectedLink.sourceId, selectedLink.targetId]) : null;
+      hostSvg.selectAll(".chord-group")
+        .classed("selected", d => !!selectedIds && selectedIds.has(model.nodes[d.index].id))
+        .classed("dimmed", d => !!selectedIds && !selectedIds.has(model.nodes[d.index].id));
+      hostSvg.selectAll(".chord-ribbon")
+        .classed("selected", d =>
+          !!selectedLink
+          && model.nodes[d.source.index].id === selectedLink.sourceId
+          && model.nodes[d.target.index].id === selectedLink.targetId
+        )
+        .classed("dimmed", d =>
+          !!selectedLink
+          && !(
+            model.nodes[d.source.index].id === selectedLink.sourceId
+            && model.nodes[d.target.index].id === selectedLink.targetId
+          )
+        );
+    }
+
+    function showChordRibbonTooltip(event, model, chordDatum) {
+      const source = model.nodes[chordDatum.source.index];
+      const target = model.nodes[chordDatum.target.index];
+      tooltip.html(`
+        <strong>${chordLevelTitle(model.level)}</strong>
+        <div><span class="muted">From</span>${source.label}</div>
+        <div><span class="muted">To</span>${target.label}</div>
+        <div><span class="muted">Count</span>${chordDatum.source.value}</div>
+      `).style("opacity", 1);
+      moveTooltip(event);
+    }
+
+    function showChordGroupTooltip(event, model, groupIndex) {
+      const node = model.nodes[groupIndex];
+      const out = d3.sum(model.matrix[groupIndex]);
+      const incoming = model.nodes.reduce((sum, _, i) => sum + (model.matrix[i][groupIndex] || 0), 0);
+      tooltip.html(`
+        <strong>${node.label}</strong>
+        <div><span class="muted">Outgoing</span>${out}</div>
+        <div><span class="muted">Incoming</span>${incoming}</div>
+        ${node.department && node.kind !== "department" ? `<div><span class="muted">Department</span>${node.department}</div>` : ""}
+      `).style("opacity", 1);
+      moveTooltip(event);
+    }
+
+    function chordLevelTitle(level) {
+      return {
+        department: "Cross-department handoff",
+        team: "Cross-team handoff",
+        person: "Person-to-person handoff"
+      }[level] || "Chord flow";
+    }
+
+    function nodeFill(node) {
+      return departmentColors.get(node.department) || "#94a3b8";
+    }
+
+    function teamOrderRank(team) {
+      return team === "Dept Lead" ? -1 : 0;
+    }
+
+    function drawDepartmentBands(margin, rowStep) {
+      const groups = contiguousDepartmentGroups(rowStep);
+
+      const g = svg.append("g").attr("clip-path", "url(#content-clip)");
+      g.selectAll("rect")
+        .data(groups)
+        .join("rect")
+        .attr("x", margin.left)
+        .attr("y", d => d.y0)
+        .attr("width", width - margin.left)
+        .attr("height", d => Math.max(1, d.y1 - d.y0))
+        .attr("fill", d => departmentColors.get(d.department) || "#d6dbe0")
+        .attr("opacity", d => d.department === "Systems" ? .12 : .10);
+
+      g.selectAll("rect.dept-strip")
+        .data(groups)
+        .join("rect")
+        .attr("class", "dept-strip")
+        .attr("x", margin.left - 10)
+        .attr("y", d => d.y0)
+        .attr("width", 8)
+        .attr("height", d => Math.max(1, d.y1 - d.y0))
+        .attr("fill", d => departmentColors.get(d.department) || "#d6dbe0");
+    }
+
+    function drawLanePanel(margin, rowStep, layout) {
+      const panelX = 0;
+      const panelW = margin.left;
+      svg.append("rect")
+        .attr("class", "lane-panel-bg")
+        .attr("x", panelX)
+        .attr("y", 0)
+        .attr("width", panelW)
+        .attr("height", height);
+
+      drawPanelDepartmentBands(margin, rowStep);
+      drawHierarchyHeaders(layout);
+      drawHierarchyToggles(layout);
+      drawHierarchyLabels(layout);
+
+      const rows = svg.append("g").attr("class", "lane-panel").attr("clip-path", "url(#content-clip)");
+      rows.selectAll("g")
+        .data(lanes)
+        .join("g")
+        .attr("transform", d => `translate(0,${laneY(d.id)})`)
+        .each(function (d) {
+          const g = d3.select(this);
+          const deg = laneDegree(d.id);
+          if (!shouldDrawDegree(d, deg)) return;
+          const barX = layout.degreeX;
+          const barW = layout.degreeW;
+          const barH = 12;
+          const total = deg.out + deg.in;
+          const outW = total ? (deg.out / total) * barW : 0;
+          const inW = total ? barW - outW : 0;
+          g.append("rect").attr("class", "degree-bar-bg").attr("x", barX).attr("y", -6).attr("width", barW).attr("height", barH);
+          g.append("rect").attr("class", "degree-bar-out").attr("x", barX).attr("y", -6).attr("width", outW).attr("height", barH);
+          g.append("rect").attr("class", "degree-bar-in").attr("x", barX + outW).attr("y", -6).attr("width", inW).attr("height", barH);
+          addDegreeLabel(g, `${deg.out}`, barX, outW, "out");
+          addDegreeLabel(g, `${deg.in}`, barX + outW, inW, "in");
+        });
+    }
+
+    function drawPanelDepartmentBands(margin, rowStep) {
+      const groups = contiguousDepartmentGroups(rowStep);
+      svg.append("g")
+        .attr("class", "panel-department-bands")
+        .attr("clip-path", "url(#content-clip)")
+        .selectAll("rect")
+        .data(groups)
+        .join("rect")
+        .attr("class", "dept-panel-band")
+        .attr("x", 0)
+        .attr("y", d => d.y0)
+        .attr("width", margin.left)
+        .attr("height", d => Math.max(1, d.y1 - d.y0))
+        .attr("fill", d => departmentColors.get(d.department) || "#d6dbe0")
+        .attr("opacity", d => d.department === "Systems" ? .18 : .14);
+    }
+
+    function drawHierarchyHeaders(layout) {
+      const columns = [
+        { x: layout.departmentX, label: "Department", visible: true },
+        { x: layout.teamX, label: "Team", visible: hierarchyDepth >= 2 },
+        { x: layout.personX, label: "Person", visible: hierarchyDepth >= 3 }
+      ].filter(d => d.visible);
+      const g = svg.append("g").attr("class", "hierarchy-headers");
+      g.selectAll("text.column")
+        .data(columns)
+        .join("text")
+        .attr("class", "hierarchy-subheader column")
+        .attr("x", d => d.x)
+        .attr("y", headerMetrics.subheaderY)
+        .text(d => d.label);
+
+      g.append("text")
+        .attr("class", "hierarchy-subheader")
+        .attr("x", layout.degreeX)
+        .attr("y", headerMetrics.subheaderY)
+        .text("assign:accept");
+    }
+
+    function drawHierarchyToggles(layout) {
+      const toggles = [
+        {
+          x: layout.toggle1X,
+          visible: true,
+          symbol: hierarchyDepth === 1 ? "expand" : "collapse",
+          nextDepth: hierarchyDepth === 1 ? 2 : 1
+        },
+        {
+          x: layout.toggle2X,
+          visible: hierarchyDepth >= 2,
+          symbol: hierarchyDepth === 2 ? "expand" : "collapse",
+          nextDepth: hierarchyDepth === 2 ? 3 : 2
+        }
+      ].filter(d => d.visible && d.x !== null);
+
+      const g = svg.append("g").attr("class", "hierarchy-toggles");
+      const item = g.selectAll("g")
+        .data(toggles)
+        .join("g")
+        .attr("transform", d => `translate(${d.x},0)`)
+        .on("click", (event, d) => {
+          hierarchyDepth = d.nextDepth;
+          syncViewLevelFromDepth();
+          rebuildView();
+          render();
+        });
+
+      item.append("line")
+        .attr("class", "hierarchy-toggle-line")
+        .attr("x1", panelMetrics.toggleWidth / 2)
+        .attr("x2", panelMetrics.toggleWidth / 2)
+        .attr("y1", 56)
+        .attr("y2", mainBottom + 12);
+
+      item.append("rect")
+        .attr("class", "hierarchy-toggle-hit")
+        .attr("x", 0)
+        .attr("y", 56)
+        .attr("width", panelMetrics.toggleWidth + 2)
+        .attr("height", mainBottom - 40);
+
+      item.append("path")
+        .attr("class", "hierarchy-toggle-glyph")
+        .attr("d", d => toggleGlyphPath(d.symbol))
+        .attr("transform", `translate(${panelMetrics.toggleWidth / 2},${marginCenterY()})`);
+    }
+
+    function marginCenterY() {
+      return 56 + (mainBottom - 40) / 2;
+    }
+
+    function toggleGlyphPath(symbol) {
+      const isCollapse = symbol === "collapse";
+      return isCollapse
+        ? "M 2 -10 L -4 0 L 2 10"
+        : "M -2 -10 L 4 0 L -2 10";
+    }
+    function drawHierarchyLabels(layout) {
+      const g = svg.append("g").attr("class", "hierarchy-labels").attr("clip-path", "url(#content-clip)");
+      const departmentGroups = hierarchyDepth === 1 ? [] : departmentHierarchyRows();
+      const teamGroups = hierarchyDepth >= 2 ? teamHierarchyRows() : [];
+
+      renderHierarchyColumn(
+        g,
+        "department",
+        hierarchyDepth === 1 ? lanes : departmentGroups,
+        layout.departmentX,
+        d => hierarchyDepth === 1 ? laneY(d.id) : d.y
+      );
+
+      renderHierarchyColumn(
+        g,
+        "team",
+        teamGroups,
+        layout.teamX,
+        d => d.y
+      );
+
+      renderHierarchyColumn(
+        g,
+        "person",
+        hierarchyDepth >= 3 ? lanes : [],
+        layout.personX,
+        d => laneY(d.id)
+      );
+      drawPairDirectionCounters(g, layout);
+    }
+
+    function renderHierarchyColumn(root, column, data, xPos, yAccessor) {
+      if (xPos === null || xPos === undefined) return;
+      const interactive = isInteractiveColumn(column);
+      if (interactive) {
+        const items = root.selectAll(`g.${column}-select`)
+          .data(data, d => d.id)
+          .join("g")
+          .attr("class", d => `lane-select-item ${column}-select${selectedLanes.has(d.id) ? " selected" : ""}`)
+          .attr("transform", d => `translate(${xPos},${yAccessor(d)})`)
+          .on("click", (event, d) => deepestColumnClick(d, column));
+
+        items.append("rect")
+          .attr("class", "lane-checkbox")
+          .attr("x", 0)
+          .attr("y", -5)
+          .attr("width", 10)
+          .attr("height", 10)
+          .attr("rx", 1.5)
+          .attr("ry", 1.5);
+
+        items.append("path")
+          .attr("class", "lane-checkbox-tick")
+          .attr("d", "M 2 0 L 4 2.5 L 8 -2.5");
+
+        items.append("text")
+          .attr("class", d => hierarchyLabelClass(column, d))
+          .attr("x", 15)
+          .attr("y", 0)
+          .text(d => d.label);
+        return;
+      }
+
+      root.selectAll(`text.${column}`)
+        .data(data, d => d.id)
+        .join("text")
+        .attr("class", d => hierarchyLabelClass(column, d))
+        .attr("x", xPos)
+        .attr("y", d => yAccessor(d))
+        .text(d => d.label);
+    }
+
+    function isInteractiveColumn(column) {
+      return (column === "department" && hierarchyDepth === 1)
+        || (column === "team" && hierarchyDepth === 2)
+        || (column === "person" && hierarchyDepth === 3);
+    }
+
+    function hierarchyLabelClass(column, datum) {
+      const base = deepestColumnClass(column, datum);
+      return isDeptLeadDatum(column, datum) ? `${base} dept-lead` : base;
+    }
+
+    function deepestColumnClass(column, datum) {
+      const isSystem = datum.type === "system";
+      const interactive = (column === "department" && hierarchyDepth === 1)
+        || (column === "team" && hierarchyDepth === 2)
+        || (column === "person" && hierarchyDepth === 3);
+      if (interactive) return isSystem ? `lane-label system ${column}` : `lane-label ${column}`;
+      return isSystem ? `hierarchy-label system ${column}` : `hierarchy-label ${column}`;
+    }
+
+    function deepestColumnClick(datum, column) {
+      if ((column === "department" && hierarchyDepth !== 1)
+        || (column === "team" && hierarchyDepth !== 2)
+        || (column === "person" && hierarchyDepth !== 3)) return;
+      toggleLane(deepestColumnLaneId(datum, column));
+    }
+
+    function deepestColumnLaneId(datum, column) {
+      return datum.id;
+    }
+
+    function isDeptLeadDatum(column, datum) {
+      if (column === "team") return !!datum.roleLabel;
+      if (column === "person") return datum.title === "Department Lead";
+      return false;
+    }
+
+    function departmentHierarchyRows() {
+      return departmentOrder
+        .map(department => {
+          const members = personLanes.filter(person => person.department === department);
+          if (!members.length) return null;
+          return {
+            id: department,
+            label: department,
+            department,
+            type: department === "Systems" ? "system" : "department",
+            y: d3.mean(members, person => y(person.id))
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function teamHierarchyRows() {
+      const rows = [];
+      for (const department of departmentOrder) {
+        const members = personLanes.filter(person => person.department === department);
+        if (!members.length) continue;
+        const teamNames = Array.from(new Set(members.map(person =>
+          person.type === "system" ? "System" : normalizedTeamName(person.team, person.title)
+        )));
+        const orderedTeamNames = teamNames.sort((a, b) =>
+          d3.ascending(teamRank(a), teamRank(b)) || d3.ascending(a, b)
+        );
+        for (const teamName of orderedTeamNames) {
+          const teamMembers = members.filter(person =>
+            (person.type === "system" ? "System" : normalizedTeamName(person.team, person.title)) === teamName
+          );
+          rows.push({
+            id: department === "Systems" ? "Systems / System" : `${department} / ${teamName}`,
+            label: teamName,
+            department,
+            team: teamName,
+            type: department === "Systems" ? "system" : "team",
+            roleLabel: department !== "Systems" && teamMembers.some(person => !String(person.team || "").trim()),
+            y: d3.mean(teamMembers, person => y(person.id))
+          });
+        }
+      }
+      return rows;
+    }
+
+    function teamRank(teamName) {
+      return teamName === "Dept Lead" ? -1 : 0;
+    }
+
+    function contiguousLaneGroups(keyFn, labelFn) {
+      const groups = [];
+      for (const lane of lanes) {
+        const key = keyFn(lane);
+        const label = labelFn(lane);
+        const last = groups[groups.length - 1];
+        if (last && last.key === key) {
+          last.lanes.push(lane);
+        } else {
+          groups.push({
+            key,
+            label,
+            type: lane.type,
+            lanes: [lane]
+          });
+        }
+      }
+      return groups.map(group => ({
+        ...group,
+        y: meanPersonY(group)
+      }));
+    }
+
+    function meanPersonY(group) {
+      const personIds = group.lanes.flatMap(lane => memberPersonIds(lane));
+      const unique = Array.from(new Set(personIds));
+      return d3.mean(unique, id => y(id));
+    }
+
+    function memberPersonIds(lane) {
+      if (viewLevel === "person") return [lane.id];
+      if (lane.type === "system" || lane.department === "Systems") {
+        return personLanes
+          .filter(person => person.type === "system" || person.department === "Systems")
+          .map(person => person.id);
+      }
+      if (viewLevel === "team") {
+        return personLanes
+          .filter(person =>
+            person.type !== "system"
+            && person.department === lane.department
+            && normalizedTeamName(person.team, person.title) === normalizedTeamName(lane.team, lane.title)
+          )
+          .map(person => person.id);
+      }
+      return personLanes
+        .filter(person => person.department === lane.department)
+        .map(person => person.id);
+    }
+
+    function normalizedTeamName(team, title = "") {
+      const teamValue = String(team || "").trim();
+      if (teamValue) return teamValue;
+      const titleValue = String(title || "").trim();
+      if (!titleValue || titleValue === "Department Lead") return "Dept Lead";
+      return titleValue;
+    }
+
+    function addDegreeLabel(g, text, x0, widthValue, side) {
+      if (text === "0") return;
+      if (widthValue >= 34) {
+        g.append("text")
+          .attr("class", "degree-text inside")
+          .attr("x", x0 + widthValue / 2)
+          .attr("y", 0)
+          .attr("text-anchor", "middle")
+          .text(text);
+      } else {
+        g.append("text")
+          .attr("class", "degree-text")
+          .attr("x", side === "out" ? x0 - 4 : x0 + widthValue + 4)
+          .attr("y", 0)
+          .attr("text-anchor", side === "out" ? "end" : "start")
+          .text(text);
+      }
+    }
+
+    function drawRows(margin) {
+      const rowLanes = currentRowLanes();
+      const dashArray = rowDashArray();
+      const rows = svg.append("g").attr("clip-path", "url(#content-clip)");
+      rows.selectAll("line")
+        .data(rowLanes)
+        .join("line")
+        .attr("class", "row-rule")
+        .attr("x1", margin.left)
+        .attr("x2", width - margin.right)
+        .attr("y1", d => laneY(d.id))
+        .attr("y2", d => laneY(d.id))
+        .attr("stroke-dasharray", dashArray);
+
+      rows.selectAll("line.row-hit")
+        .data(rowLanes)
+        .join("line")
+        .attr("class", "row-hit")
+        .attr("x1", margin.left)
+        .attr("x2", width - margin.right)
+        .attr("y1", d => laneY(d.id))
+        .attr("y2", d => laneY(d.id))
+        .on("click", (event, d) => toggleLane(d.id));
+
+      rows.selectAll("text")
+        .remove();
+    }
+
+    function currentRowLanes() {
+      return viewLevel === "person" ? personLanes : lanes;
+    }
+
+    function rowDashArray() {
+      if (viewLevel === "department") return "6 14";
+      if (viewLevel === "team") return "5 10";
+      return "3 7";
+    }
+
+    function drawAxes(margin) {
+      svg.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${contentTop - 18})`)
+        .call(d3.axisTop(x).ticks(9).tickFormat(fmtAxis));
+
+      svg.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${mainBottom + 16})`)
+        .call(d3.axisBottom(x).ticks(9).tickFormat(fmtAxis));
+    }
+
+    function drawEdges() {
+      const inWindow = viewEvents.filter(d =>
+        +d.time >= +currentDomain[0]
+        && +d.time <= +currentDomain[1]
+      );
+      if (showSummaryFlows) {
+        drawMergedEdges(inWindow);
+        return;
+      }
+      const visible = inWindow.filter(d =>
+        shouldShowEvent(d.displayType)
+        || (isPropagationBaseEvent(d) && (activeEventTypes.has("assign_task") || activeEventTypes.has("accept_task")))
+      );
+      const lineEvents = inWindow.filter(d =>
+        isPropagationBaseEvent(d)
+        && shouldDrawPropagationAtCurrentLevel(d)
+        && (activeEventTypes.has("assign_task") || activeEventTypes.has("accept_task"))
+      );
+      const g = svg.append("g").attr("class", "events").attr("clip-path", "url(#content-clip)");
+
+      g.selectAll("path")
+        .data(lineEvents, d => d.id)
+        .join("path")
+        .attr("class", "event-edge")
+        .attr("d", eventPath)
+        .attr("stroke", d => eventColor(d.displayType))
+        .attr("stroke-width", .85)
+        .attr("opacity", .58)
+        .on("pointerenter", (event, d) => {
+          focusEvent(d);
+          showTooltip(event, d);
+        })
+        .on("pointermove", moveTooltip)
+        .on("pointerleave", () => {
+          clearFocus();
+          hideTooltip();
+        });
+
+      const normalPoints = groupedPoints(visible.filter(d => !isEndpointBundlePart(d)));
+      const sourcePoints = normalPoints.concat(endpointBundlePoints(visible));
+
+      g.selectAll("path.event-point")
+        .data(sourcePoints, d => d.key)
+        .join("path")
+        .attr("class", "event-point")
+        .attr("d", d => eventSymbolPath(d.symbol || "circle", d.size || 46))
+        .attr("transform", d => `translate(${x(d.time) + (d.xOffset || 0)},${laneY(d.lane) + (d.yOffset || 0)})`)
+        .attr("fill", d => eventColor(d.event.displayType))
+        .on("pointerenter", (event, d) => {
+          focusEvent(d.event);
+          showTooltip(event, d.event, d.events);
+        })
+        .on("pointermove", moveTooltip)
+        .on("pointerleave", () => {
+          clearFocus();
+          hideTooltip();
+        });
+    }
+
+    function drawMergedEdges(inWindow) {
+      const lineEvents = inWindow.filter(d =>
+        isPropagationBaseEvent(d)
+        && shouldDrawPropagationAtCurrentLevel(d)
+        && d.source !== d.target
+        && (activeEventTypes.has("assign_task") || activeEventTypes.has("accept_task"))
+      );
+      const groups = mergedPropagationGroups(lineEvents);
+      const g = svg.append("g").attr("class", "events merged-events").attr("clip-path", "url(#content-clip)");
+
+      g.selectAll("path.summary-flow-line")
+        .data(groups, d => d.key)
+        .join("path")
+        .attr("class", "summary-flow-line")
+        .attr("d", d => eventPath(d))
+        .attr("stroke-width", 1.35)
+        .on("pointerenter", (event, d) => showSummaryFlowTooltip(event, d))
+        .on("pointermove", moveTooltip)
+        .on("pointerleave", hideTooltip);
+
+      const endpointPoints = groups.flatMap(d => [
+        { key: `${d.key}|source`, group: d, lane: d.source, displayType: "assign_task" },
+        { key: `${d.key}|target`, group: d, lane: d.target, displayType: "accept_task" }
+      ]);
+      g.selectAll("path.event-point")
+        .data(endpointPoints, d => d.key)
+        .join("path")
+        .attr("class", "event-point")
+        .attr("d", d => eventSymbolPath(pointSymbol(d.displayType), 50))
+        .attr("transform", d => `translate(${x(d.group.displayTime || d.group.time) + (d.group.xOffset || 0)},${laneY(d.lane)})`)
+        .attr("fill", d => eventColor(d.displayType))
+        .on("pointerenter", (event, d) => showSummaryFlowTooltip(event, d.group))
+        .on("pointermove", moveTooltip)
+        .on("pointerleave", hideTooltip);
+
+      g.selectAll("text.summary-flow-label")
+        .data(groups, d => d.key)
+        .join("text")
+        .attr("class", "summary-flow-label")
+        .attr("x", d => x(d.displayTime || d.time) + (d.xOffset || 0) + 8)
+        .attr("y", d => (laneY(d.source) + laneY(d.target)) / 2)
+        .text(d => d.count);
+    }
+
+    function mergedPropagationGroups(events) {
+      const groups = Array.from(
+        d3.rollup(
+          events,
+          values => {
+            const sorted = values.slice().sort((a, b) => d3.ascending(+a.time, +b.time) || d3.ascending(a.index, b.index));
+            const first = sorted[0];
+            return {
+              ...first,
+              key: `${first.source}->${first.target}`,
+              source: first.source,
+              target: first.target,
+              count: sorted.length,
+              events: sorted,
+              time: new Date(d3.mean(sorted, d => +d.time)),
+              firstTime: sorted[0].time,
+              lastTime: sorted[sorted.length - 1].time,
+              displayType: "assign_task"
+            };
+          },
+          d => `${d.source}->${d.target}`
+        ).values()
+      );
+      alignReciprocalMergedGroups(groups);
+      return groups.sort((a, b) =>
+        d3.ascending(+a.displayTime, +b.displayTime)
+        || d3.ascending(laneY(a.source), laneY(b.source))
+        || d3.ascending(laneY(a.target), laneY(b.target))
+      );
+    }
+
+    function alignReciprocalMergedGroups(groups) {
+      const byKey = new Map(groups.map(group => [group.key, group]));
+      const handled = new Set();
+      groups.forEach(group => {
+        if (handled.has(group.key)) return;
+        const reverseKey = `${group.target}->${group.source}`;
+        const reverse = byKey.get(reverseKey);
+        if (reverse && reverse !== group) {
+          const combinedEvents = group.events.concat(reverse.events);
+          const sharedTime = new Date(d3.mean(combinedEvents, d => +d.time));
+          const ordered = d3.ascending(group.source, group.target) <= 0;
+          group.displayTime = sharedTime;
+          reverse.displayTime = sharedTime;
+          group.xOffset = ordered ? -5 : 5;
+          reverse.xOffset = ordered ? 5 : -5;
+          handled.add(group.key);
+          handled.add(reverse.key);
+        } else {
+          group.displayTime = group.time;
+          group.xOffset = 0;
+          handled.add(group.key);
+        }
+      });
+    }
+
+    function eventPath(d) {
+      const px = x(d.displayTime || d.time) + (d.xOffset || 0);
+      const sy = laneY(d.source);
+      const ty = laneY(d.target);
+      if (sy === ty) return `M${px},${sy - 5}L${px},${sy + 5}`;
+      return `M${px},${sy}L${px},${ty}`;
+    }
+
+    function eventColor(type) {
+      return eventColors.get(type) || eventColors.get("assign_task") || "#607080";
+    }
+
+    function showSummaryFlowTooltip(event, item) {
+      tooltip.html(`
+        <div><span class="muted">${levelRouteLabel()}</span>${label(item.source)} -> ${label(item.target)}</div>
+        <div><span class="muted">Count</span>${item.count}</div>
+        <div><span class="muted">Time</span>${fmtFull(item.firstTime)} to ${fmtFull(item.lastTime)}</div>
+      `).style("opacity", 1);
+      moveTooltip(event);
+    }
+
+    function shouldDrawPropagationAtCurrentLevel(event) {
+      if (viewLevel === "person") return true;
+      return event.source !== event.target;
+    }
+
+    function groupedPoints(events) {
+      const domainMs = Math.max(1, currentDomain[1] - currentDomain[0]);
+      const bucketMs = Math.max(30 * 1000, domainMs / 180);
+      const pointEvents = events.flatMap(d => pointEventsForEvent(d));
+      const groups = d3.group(pointEvents, d => `${d.lane}|${d.displayType}|${Math.floor(+d.time / bucketMs)}`);
+      return Array.from(groups, ([key, values]) => {
+        const sorted = values.slice().sort((a, b) => d3.ascending(a.index, b.index));
+        const first = sorted[0];
+        return {
+          key,
+          event: first,
+          events: sorted,
+          lane: first.lane,
+          time: first.time,
+          symbol: pointSymbol(first.displayType)
+        };
+      });
+    }
+
+    function pointEventsForEvent(event) {
+      if (event.displayType === "assign_task") {
+        if (!shouldDrawPropagationAtCurrentLevel(event)) return [];
+        const assignPoint = { ...event, lane: event.source, displayType: "assign_task" };
+        const acceptPoint = { ...event, lane: event.target, displayType: "accept_task" };
+        return [
+          ...(activeEventTypes.has("assign_task") ? [assignPoint] : []),
+          ...(activeEventTypes.has("accept_task") ? [acceptPoint] : [])
+        ];
+      }
+      if (!shouldShowEvent(event.displayType)) return [];
+      return [{ ...event, lane: event.source, displayType: event.displayType }];
+    }
+
+    function endpointBundlePoints(events) {
+      const bundles = [
+        {
+          key: "end",
+          actor: "john_windward",
+          types: new Set(["saidit_post_check", "saidit_post"]),
+          displayType: "end",
+          shortName: "saidit_post_check+saidit_post",
+          size: 116,
+          xOffset: -10,
+          yOffset: -2
+        },
+        {
+          key: "begin",
+          actor: "emma_harbor",
+          types: new Set(["create_file", "read_file"]),
+          displayType: "begin",
+          shortName: "create_file+read_file",
+          size: 116,
+          xOffset: 10,
+          yOffset: 2
+        }
+      ];
+      return bundles.flatMap(bundle => {
+        const matches = events
+          .filter(d => d.rawSource === bundle.actor && bundle.types.has(d.short_name))
+          .sort((a, b) => d3.ascending(+a.time, +b.time));
+        if (!matches.length) return [];
+        const first = matches[0];
+        const representative = {
+          ...first,
+          id: bundle.key,
+          short_name: bundle.shortName,
+          displayType: bundle.displayType,
+          bundledEventIds: matches.map(d => d.id),
+          time: bundle.key === "end" ? matches[matches.length - 1].time : first.time,
+          details: {
+            ...first.details,
+            bundledActions: matches.map(d => d.short_name).join("+")
+          }
+        };
+        return [{
+          key: `${bundle.key}|${first.source}`,
+          event: representative,
+          events: matches,
+          lane: first.source,
+          time: representative.time,
+          size: bundle.size,
+          symbol: pointSymbol(bundle.displayType),
+          xOffset: bundle.xOffset,
+          yOffset: bundle.yOffset
+        }];
+      });
+    }
+
+    function isEndpointBundlePart(d) {
+      return (
+        d.rawSource === "john_windward" && ["saidit_post_check", "saidit_post"].includes(d.short_name)
+      ) || (
+        d.rawSource === "emma_harbor" && ["create_file", "read_file"].includes(d.short_name)
+      );
+    }
+
+    function focusEvent(target) {
+      const ids = new Set([target.id].concat(target.bundledEventIds || []));
+      svg.selectAll(".event-edge")
+        .classed("focus", d => ids.has(d.id));
+      svg.selectAll(".event-point")
+        .classed("focus", d => ids.has(d.event.id) || d.events.some(event => ids.has(event.id)));
+    }
+
+    function clearFocus() {
+      svg.selectAll(".event-edge").classed("focus", false);
+      svg.selectAll(".event-point").classed("focus", false);
+    }
+
+    function clearLaneFocusClasses() {
+      svg.selectAll(".row-rule").classed("lane-focus", false);
+      svg.selectAll(".lane-label").classed("lane-focus", false);
+      svg.selectAll(".lane-select-item").classed("selected", false);
+      svg.selectAll(".event-edge")
+        .classed("lane-outgoing", false)
+        .classed("lane-incoming", false)
+        .classed("pair-focus", false);
+      svg.selectAll(".event-point").classed("pair-focus", false);
+    }
+
+    function laneFocusSet() {
+      return new Set(selectedLanes);
+    }
+
+    function laneDegree(laneId) {
+      const related = viewEvents.filter(d =>
+        d.displayType === "assign_task"
+        && d.rawSource !== d.rawTarget
+        && shouldDrawPropagationAtCurrentLevel(d)
+      );
+      return {
+        out: related.filter(d => d.source === laneId && d.target !== laneId).length,
+        in: related.filter(d => d.target === laneId && d.source !== laneId).length
+      };
+    }
+
+    function shouldDrawDegree(lane, degree) {
+      if (lane.type === "system") return false;
+      return degree.out + degree.in > 0;
+    }
+
+    function isPropagationEdge(d) {
+      return isPropagationBaseEvent(d);
+    }
+
+    function continuesPropagationAfter(event) {
+      return baseEvents.some(d =>
+        d.index > event.index
+        && d.displayType === "assign_task"
+        && d.rawSource !== d.rawTarget
+        && aggregateParty(d.sourceInfo, d.rawSource, viewLevel) === event.target
+      );
+    }
+
+    function applyLaneFocus() {
+      clearFocus();
+      const active = laneFocusSet();
+      const pair = selectedLanePair();
+      clearLaneFocusClasses();
+      svg.selectAll(".row-rule")
+        .classed("lane-focus", d => active.has(d.id));
+      svg.selectAll(".lane-label")
+        .classed("lane-focus", d => active.has(d.id));
+      svg.selectAll(".lane-select-item")
+        .classed("selected", d => selectedLanes.has(d.id));
+      if (pair) {
+        svg.selectAll(".event-edge")
+          .classed("pair-focus", d => isPairPropagationEdge(d, pair));
+        svg.selectAll(".event-point")
+          .classed("pair-focus", d => d.events.some(event => isPairPropagationEdge(event, pair)));
+        return;
+      }
+      svg.selectAll(".event-edge")
+        .classed("lane-outgoing", d => isPropagationEdge(d) && active.has(d.source))
+        .classed("lane-incoming", d => isPropagationEdge(d) && active.has(d.target));
+    }
+
+    function toggleLane(laneId) {
+      if (selectedLanes.has(laneId)) selectedLanes.delete(laneId);
+      else {
+        if (selectedLanes.size >= 2) {
+          const oldest = selectedLanes.values().next().value;
+          selectedLanes.delete(oldest);
+        }
+        selectedLanes.add(laneId);
+      }
+      applyLaneFocus();
+    }
+
+    function selectedLanePair() {
+      if (selectedLanes.size !== 2) return null;
+      return Array.from(selectedLanes);
+    }
+
+    function isPairPropagationEdge(event, pair) {
+      if (!isPropagationEdge(event)) return false;
+      const [a, b] = pair;
+      return (event.source === a && event.target === b) || (event.source === b && event.target === a);
+    }
+
+    function pairPropagationEvents(pair) {
+      if (!pair) return [];
+      return viewEvents
+        .filter(event =>
+          isPropagationEdge(event)
+          && shouldDrawPropagationAtCurrentLevel(event)
+          && isPairPropagationEdge(event, pair)
+        )
+        .sort((a, b) => d3.ascending(+a.time, +b.time) || d3.ascending(a.index, b.index));
+    }
+
+    function pairRepeatRuns(events) {
+      const runs = [];
+      let current = null;
+      const maxGapMs = 45 * 60 * 1000;
+      for (const event of events) {
+        const key = `${event.source}->${event.target}`;
+        if (
+          current
+          && current.key === key
+          && (+event.time - +current.lastTime) <= maxGapMs
+        ) {
+          current.events.push(event);
+          current.lastTime = event.time;
+        } else {
+          if (current && current.events.length >= 3) runs.push(current);
+          current = {
+            key,
+            source: event.source,
+            target: event.target,
+            events: [event],
+            firstTime: event.time,
+            lastTime: event.time
+          };
+        }
+      }
+      if (current && current.events.length >= 3) runs.push(current);
+      return runs;
+    }
+
+    function drawPairAnalysis() {
+      const pair = selectedLanePair();
+      if (!pair) return;
+      const events = pairPropagationEvents(pair);
+      const runs = pairRepeatRuns(events);
+
+      const g = svg.append("g").attr("class", "pair-analysis").attr("clip-path", "url(#content-clip)");
+
+      const visibleRuns = runs.filter(run =>
+        +run.firstTime >= +currentDomain[0] && +run.firstTime <= +currentDomain[1]
+      );
+      const markers = g.selectAll("g.pair-repeat")
+        .data(visibleRuns, d => `${d.key}|${+d.firstTime}`)
+        .join("g")
+        .attr("class", "pair-repeat")
+        .attr("transform", d => `translate(${x(d.firstTime)},${(laneY(d.source) + laneY(d.target)) / 2})`)
+        .on("pointerenter", (event, d) => showPairRunTooltip(event, d))
+        .on("pointermove", moveTooltip)
+        .on("pointerleave", hideTooltip);
+
+      markers.append("path")
+        .attr("class", "pair-repeat-marker")
+        .attr("d", "M 0 -8 L 8 0 L 0 8 L -8 0 Z");
+      markers.append("text")
+        .attr("class", "pair-repeat-text")
+        .attr("y", .5)
+        .text(d => d.events.length);
+    }
+
+    function drawPairDirectionCounters(root, layout) {
+      const pair = selectedLanePair();
+      if (!pair) return;
+      const events = pairPropagationEvents(pair);
+      const [a, b] = pair;
+      const abCount = events.filter(event => event.source === a && event.target === b).length;
+      const baCount = events.filter(event => event.source === b && event.target === a).length;
+      const ay = laneY(a);
+      const by = laneY(b);
+      if (!Number.isFinite(ay) || !Number.isFinite(by) || ay === by) return;
+
+      const topId = ay < by ? a : b;
+      const bottomId = ay < by ? b : a;
+      const topY = Math.min(ay, by);
+      const bottomY = Math.max(ay, by);
+      const upwardCount = bottomId === a && topId === b ? abCount : baCount;
+      const downwardCount = topId === a && bottomId === b ? abCount : baCount;
+      const arrowX = activeColumnArrowX(layout);
+      const distance = bottomY - topY;
+      const pad = Math.min(11, Math.max(5, distance / 4));
+      const usableTop = topY + pad;
+      const usableBottom = bottomY - pad;
+
+      drawPairArrow(root, {
+        x: arrowX - 5,
+        y1: usableTop,
+        y2: usableBottom,
+        direction: "down",
+        className: "outbound",
+        count: downwardCount,
+        labelX: arrowX - 13,
+        labelY: (usableTop + usableBottom) / 2,
+        labelAnchor: "end"
+      });
+      drawPairArrow(root, {
+        x: arrowX + 5,
+        y1: usableBottom,
+        y2: usableTop,
+        direction: "up",
+        className: "inbound",
+        count: upwardCount,
+        labelX: arrowX + 13,
+        labelY: (usableTop + usableBottom) / 2,
+        labelAnchor: "start"
+      });
+    }
+
+    function activeColumnX(layout) {
+      if (hierarchyDepth === 1) return layout.departmentX;
+      if (hierarchyDepth === 2) return layout.teamX;
+      return layout.personX;
+    }
+
+    function activeColumnArrowX(layout) {
+      if (hierarchyDepth === 1) return layout.departmentX + panelMetrics.departmentWidth - 23;
+      if (hierarchyDepth === 2) return layout.teamX + panelMetrics.teamWidth - 23;
+      return layout.personX + panelMetrics.personWidth - 23;
+    }
+
+    function drawPairArrow(root, { x, y1, y2, direction, className, count, labelX, labelY, labelAnchor }) {
+      const head = Math.min(5, Math.max(3.2, Math.abs(y2 - y1) / 4));
+      const endY = y2;
+      root.append("line")
+        .attr("class", `pair-arrow ${className}`)
+        .attr("x1", x)
+        .attr("x2", x)
+        .attr("y1", y1)
+        .attr("y2", y2);
+      const headPath = direction === "down"
+        ? `M ${x - head} ${endY - head} L ${x} ${endY} L ${x + head} ${endY - head}`
+        : `M ${x - head} ${endY + head} L ${x} ${endY} L ${x + head} ${endY + head}`;
+      root.append("path")
+        .attr("class", `pair-arrow ${className}`)
+        .attr("d", headPath);
+      root.append("text")
+        .attr("class", `pair-arrow-label ${className}`)
+        .attr("x", labelX)
+        .attr("y", labelY)
+        .attr("text-anchor", labelAnchor)
+        .text(count);
+    }
+
+    function laneDisplayLabel(id) {
+      const lane = lanes.find(item => item.id === id) || personLanes.find(item => item.id === id);
+      return lane?.label || id;
+    }
+
+    function showPairRunTooltip(event, run) {
+      tooltip.html(`
+        <strong>Repeated propagation</strong>
+        <div><span class="muted">Path</span>${laneDisplayLabel(run.source)} -> ${laneDisplayLabel(run.target)}</div>
+        <div><span class="muted">Count</span>${run.events.length}</div>
+        <div><span class="muted">Start</span>${fmtFull(run.firstTime)}</div>
+        <div><span class="muted">End</span>${fmtFull(run.lastTime)}</div>
+      `).style("opacity", 1);
+      moveTooltip(event);
+    }
+
+    function applyDepartmentFocus() {
+      if (!activeDepartment) {
+        svg.selectAll(".event-edge").classed("dept-focus", false);
+        svg.selectAll(".event-point").classed("dept-focus", false);
+        return;
+      }
+      const match = d => departmentMode === "outgoing"
+        ? d.sourceDepartment === activeDepartment
+        : d.targetDepartment === activeDepartment;
+      svg.selectAll(".event-edge")
+        .classed("dept-focus", d => match(d));
+      svg.selectAll(".event-point")
+        .classed("dept-focus", d => d.events.some(event => match(event)));
+    }
+
+    function departmentSummary() {
+      if (!activeDepartment) return `${layerLabel(viewLevel)} view active. Only ${layerLabel(viewLevel).toLowerCase()} lanes are shown.`;
+      const related = viewEvents.filter(d => departmentMode === "outgoing"
+        ? d.sourceDepartment === activeDepartment
+        : d.targetDepartment === activeDepartment
+      );
+      const otherDepartments = new Set(related.map(d => departmentMode === "outgoing" ? d.targetDepartment : d.sourceDepartment));
+      const direction = departmentMode === "outgoing" ? "outgoing to" : "incoming from";
+      return `${layerLabel(viewLevel)} view | ${shortDept(activeDepartment)} ${direction} ${otherDepartments.size} departments, ${related.length} events`;
+    }
+
+    function showTooltip(event, d, grouped = [d]) {
+      tooltip.html(`
+        <div><span class="muted">Action</span>${actionSummary(d)}</div>
+        <div><span class="muted">Time</span>${fmtFull(d.time)}</div>
+        <div><span class="muted">${levelRouteLabel()}</span>${label(d.source)} -> ${label(d.target)}</div>
+      `).style("opacity", 1);
+      moveTooltip(event);
+    }
+
+    function levelRouteLabel() {
+      if (viewLevel === "department") return "Department";
+      if (viewLevel === "team") return "Team";
+      return "Person";
+    }
+
+    function actionSummary(d) {
+      if (d.displayType === "end") return `saidit_post_check+saidit_post`;
+      if (d.displayType === "begin") return `create_file+read_file`;
+      if (d.displayType === "self_read_trigger") return `self_read_trigger`;
+      if (d.displayType === "assign_task") return `assign ${d.details.task || "task"} to ${label(d.target)}`;
+      if (d.displayType === "accept_task") return `accept ${d.details.task || "task"} from ${label(d.source)}`;
+      if (d.short_name === "create_file") return `create ${d.details.target || "file"}`;
+      if (d.short_name === "read_file") return `read ${d.details.target || "file"}`;
+      if (d.short_name === "saidit_post_check") return `check SaidIT post`;
+      if (d.short_name === "saidit_post") return `publish SaidIT post`;
+      return d.short_name;
+    }
+
+    function moveTooltip(event) {
+      tooltip
+        .style("left", `${Math.max(190, Math.min(window.innerWidth - 190, event.clientX))}px`)
+        .style("top", `${Math.max(110, event.clientY)}px`);
+    }
+
+    function hideTooltip() {
+      tooltip.style("opacity", 0);
+    }
+
+    function normalizeEvent(event, index, infoMap) {
+      const source = event.source_actor || normalizeParty(event.parties?.[0]);
+      const target = event.target_actor || normalizeParty(event.details?.target_agent || event.parties?.[1]);
+      const sourceInfo = infoMap.get(source) || {
+        ...systemInfo(source),
+        department: event.source_department || "Systems",
+        team: event.source_team || "",
+        title: event.source_title || ""
+      };
+      const targetInfo = infoMap.get(target) || {
+        ...systemInfo(target),
+        department: event.target_department || "Systems",
+        team: event.target_team || "",
+        title: event.target_title || ""
+      };
+      return {
+        ...event,
+        index,
+        time: parseTime(event.when),
+        source,
+        target,
+        rawSource: source,
+        rawTarget: target,
+        sourceInfo,
+        targetInfo,
+        displayType: classifyDisplayType(event, source, target),
+        eventTypeCn: event.event_type_cn || event.details?.event_type_cn || "",
+        directionClass: event.direction_class || "",
+        directionCn: event.direction_cn || event.details?.direction_cn || "",
+        taskExplanationCn: event.task_explanation_cn || event.details?.task_explanation_cn || "",
+        propagationJudgementCn: event.propagation_judgement_cn || event.details?.propagation_judgement_cn || "",
+        sourceDepartment: sourceInfo.department || "Systems",
+        targetDepartment: targetInfo.department || "Systems"
+      };
+    }
+
+    function makeLanes(events) {
+      const seen = new Map();
+      for (const event of events) {
+        for (const id of [event.source, event.target]) {
+          if (!id) continue;
+          if (seen.has(id)) {
+            const lane = seen.get(id);
+            if (+event.time > +lane.narrativeTime) lane.narrativeTime = event.time;
+            lane.firstIndex = Math.min(lane.firstIndex, event.index);
+            continue;
+          }
+          const info = laneInfo(id, event);
+          seen.set(id, {
+            id,
+            label: laneLabel(id, info),
+            type: info.type || "person",
+            department: info.department || "Systems",
+            team: info.team || "",
+            title: info.title || "",
+            firstIndex: event.index,
+            narrativeTime: event.time
+          });
+        }
+      }
+      const john = seen.get("john_windward");
+      const emma = seen.get("emma_harbor");
+      if (john) {
+        john.narrativeTime = new Date(+fullDomain[1] + 1);
+        john.endpointRank = -1;
+      }
+      if (emma) {
+        emma.narrativeTime = new Date(+fullDomain[0] - 1);
+        emma.endpointRank = 1;
+      }
+      const laneList = Array.from(seen.values());
+      const departmentTimes = d3.rollup(
+        laneList.filter(d => d.type !== "system"),
+        values => d3.max(values, d => +d.narrativeTime),
+        d => d.department
+      );
+      const teamTimes = d3.rollup(
+        laneList.filter(d => d.type !== "system"),
+        values => d3.max(values, d => +d.narrativeTime),
+        d => `${d.department}|${d.team}`
+      );
+      return laneList.sort((a, b) =>
+        d3.ascending(laneTypeRank(a), laneTypeRank(b))
+        || d3.descending(departmentTimes.get(a.department) || -Infinity, departmentTimes.get(b.department) || -Infinity)
+        || d3.ascending(orderIndex(a.department), orderIndex(b.department))
+        || d3.ascending(laneLocalRank(a), laneLocalRank(b))
+        || d3.descending(teamTimes.get(`${a.department}|${a.team}`) || -Infinity, teamTimes.get(`${b.department}|${b.team}`) || -Infinity)
+        || d3.ascending(a.team, b.team)
+        || d3.ascending(a.endpointRank || 0, b.endpointRank || 0)
+        || d3.descending(+a.narrativeTime, +b.narrativeTime)
+        || d3.ascending(a.firstIndex, b.firstIndex)
+        || d3.ascending(a.label, b.label)
+      );
+    }
+
+    function laneTypeRank(lane) {
+      if (lane.type === "system") return 2;
+      if (lane.department === "Systems") return 1;
+      return 0;
+    }
+
+    function laneLocalRank(lane) {
+      if (lane.type === "team") return lane.team === "Dept Lead" ? -1 : 0;
+      if (lane.type === "person") return lane.title === "Department Lead" ? -1 : 0;
+      return 0;
+    }
+
+    function contiguousDepartmentGroups(rowStep) {
+      const groups = [];
+      for (const lane of lanes) {
+        const last = groups[groups.length - 1];
+        if (last && last.department === lane.department) {
+          last.values.push(lane);
+        } else {
+          groups.push({ department: lane.department, values: [lane] });
+        }
+      }
+      return groups.map(group => ({
+        department: group.department,
+        y0: d3.min(group.values, lane => laneBounds(lane.id).y0),
+        y1: d3.max(group.values, lane => laneBounds(lane.id).y1)
+      }));
+    }
+
+    function aggregateEvent(event, level) {
+      const source = aggregateParty(event.sourceInfo, event.source, level);
+      const target = aggregateParty(event.targetInfo, event.target, level);
+      const sourceInfo = aggregateInfo(event.sourceInfo, source, level);
+      const targetInfo = aggregateInfo(event.targetInfo, target, level);
+      return {
+        ...event,
+        source,
+        target,
+        sourceInfo,
+        targetInfo,
+        displayType: event.displayType,
+        sourceDepartment: sourceInfo.department || "Systems",
+        targetDepartment: targetInfo.department || "Systems"
+      };
+    }
+
+    function classifyDisplayType(event, source, target) {
+      if (event.short_name === "queue_subordinate_task" && source === target && event.details?.task === "read_file") {
+        return "self_read_trigger";
+      }
+      if (event.short_name === "queue_subordinate_task") return "assign_task";
+      return event.short_name;
+    }
+
+    function shouldShowEvent(displayType) {
+      if (displayType === "create_file" || displayType === "read_file") {
+        return activeEventTypes.has("begin");
+      }
+      if (displayType === "saidit_post_check" || displayType === "saidit_post") {
+        return activeEventTypes.has("end");
+      }
+      return activeEventTypes.has(displayType);
+    }
+
+    function isPropagationBaseEvent(event) {
+      return event.short_name === "queue_subordinate_task" && event.rawSource !== event.rawTarget;
+    }
+
+    function eventTypeLabel(displayType) {
+      if (displayType === "create_file" || displayType === "read_file") return "create_file+read_file(begin)";
+      if (displayType === "saidit_post_check" || displayType === "saidit_post") return "saidit_post_check+saidit_post(end)";
+      return eventTypes.find(d => d.id === displayType)?.label || displayType;
+    }
+
+    function pointSymbol(displayType) {
+      return displayType === "accept_task" ? "square" : "circle";
+    }
+
+    function eventSymbolPath(symbol, size) {
+      const type = symbol === "square" ? d3.symbolSquare : d3.symbolCircle;
+      return d3.symbol().size(size).type(type)();
+    }
+
+    function aggregateParty(info, id, level) {
+      if (!info || info.type === "system") {
+        if (level === "department") return "Systems";
+        if (level === "team") return "Systems / System";
+        return id;
+      }
+      if (level === "department") return info.department || "Systems";
+      if (level === "team") {
+        const team = normalizedTeamName(info.team, info.title);
+        return `${info.department} / ${team}`;
+      }
+      return id;
+    }
+
+    function aggregateInfo(info, aggregatedId, level) {
+      if (!info || info.type === "system") {
+        if (level === "department") {
+          return {
+            id: aggregatedId,
+            type: "department",
+            department: "Systems",
+            team: "",
+            title: "System"
+          };
+        }
+        if (level === "team") {
+          return {
+            id: aggregatedId,
+            type: "team",
+            department: "Systems",
+            team: "System",
+            title: "System"
+          };
+        }
+        return systemInfo(aggregatedId);
+      }
+      if (level === "department") {
+        return {
+          id: aggregatedId,
+          type: "department",
+          department: info.department || "Systems",
+          team: "",
+          title: "Department"
+        };
+      }
+      if (level === "team") {
+        return {
+          id: aggregatedId,
+          type: "team",
+          department: info.department || "Systems",
+          team: normalizedTeamName(info.team, info.title),
+          title: "Team"
+        };
+      }
+      return info;
+    }
+
+    function laneInfo(id, event) {
+      if (event.source === id) return event.sourceInfo;
+      if (event.target === id) return event.targetInfo;
+      return systemInfo(id);
+    }
+
+    function laneLabel(id, info) {
+      if (info.type === "department") return info.department || id;
+      if (info.type === "team") return info.team || id;
+      return String(id || "");
+    }
+
+    function normalizeParty(value) {
+      return String(value || "")
+        .replace(/^Agent\/person:/, "")
+        .replace(/^Agent\/?person:/, "")
+        .replace(/^person:/, "")
+        .replace(/^system:/, "");
+    }
+
+    function label(id) {
+      return String(id || "");
+    }
+
+    function systemInfo(id) {
+      return { id, type: "system", department: "Systems", team: "", title: "System" };
+    }
+
+    function layerLabel(level) {
+      return {
+        department: "Department",
+        team: "Team",
+        person: "Person"
+      }[level] || "Person";
+    }
+
+    function orderIndex(department) {
+      const idx = departmentOrder.indexOf(department);
+      return idx === -1 ? departmentOrder.length : idx;
+    }
+
+    function shortDept(department) {
+      return {
+        "Executive Suite": "Exec",
+        "Products": "Prod",
+        "Human Resources": "HR",
+        "Legal": "Legal",
+        "Information Technologies": "IT",
+        "Customer Support": "Support",
+        "Systems": "Systems"
+      }[department] || department;
+    }
+
+    function parseTime(value) {
+      return new Date(String(value).replace(" PDT", "").replace(" ", "T"));
+    }
+  </script>
+</body>
+
+</html>
+
